@@ -4,7 +4,7 @@
 
 BatonBar is a lightweight native macOS menu-bar / notch companion app (written in Swift & AppKit) for developers who coordinate multiple AI coding assistants (**Claude Code**, **Codex**, and **Antigravity**) side by side.
 
-> **Beta & UI language notice:** BatonBar is currently distributed as **source code only** while Apple Developer ID notarization for prebuilt `.dmg` releases is pending. The in-app user interface is currently in **Vietnamese** (an English UI localization is planned separately).
+> **Beta & UI language notice:** BatonBar is currently distributed as **source code only** — prebuilt `.dmg` releases are **not notarized yet**. Builds without a local signing certificate use ad-hoc signing (`codesign -s -`), so macOS may require re-granting Accessibility permission after rebuilds. The in-app user interface is currently in **Vietnamese** (an English UI localization is planned separately).
 
 ## Key Features
 - **Live Agent Monitor:** Tracks active turns, background tasks, and open chat sessions across Claude, Codex, and Antigravity.
@@ -32,11 +32,71 @@ Optional DaVinci Resolve integration:
 - **Accessibility:** Required for pasting into host apps, window switching, global hotkeys, and media HUD. Open **System Settings → Privacy & Security → Accessibility** and enable `BatonBar.app` (and re-enable it after ad-hoc rebuilds if macOS resets the grant).
 - **Automation / App Hooks:** You explicitly enable hooks or the optional Antigravity sidecar (`sidecar/batonbar-gui-phieu`); BatonBar never auto-approves permissions or auto-sends tickets on its own.
 
-## Build from Source
+## Quick Start
+
+Because the in-app UI is currently in Vietnamese, Vietnamese button and menu labels are shown below alongside English explanations.
+
+### 1. Clone, Build, Install, and Launch
 ```bash
+git clone https://github.com/saltnist/batonbar.git
+cd batonbar
 ./build.sh
+cp -R build/BatonBar.app /Applications/
+open /Applications/BatonBar.app
 ```
-The compiled app bundle is written to `build/BatonBar.app` (bundle identifier `io.github.saltnist.batonbar`). If no local signing certificate named `"BatonBar Local Signing"` exists on your Mac, `build.sh` falls back to ad-hoc signing (`codesign -s -`). Because macOS does not always prompt automatically on first launch for ad-hoc signed builds, open **System Settings → Privacy & Security → Accessibility** and enable `BatonBar.app` manually if Accessibility features do not work.
+`./build.sh` compiles `build/BatonBar.app` (bundle identifier `io.github.saltnist.batonbar`). If no local signing certificate named `"BatonBar Local Signing"` exists in your keychain, `build.sh` falls back to ad-hoc signing (`codesign -s -`).
+
+### 2. Grant Accessibility Permission
+Because macOS does not always show an automatic prompt on first launch for ad-hoc signed builds:
+1. Open **System Settings → Privacy & Security → Accessibility**.
+2. Click `+` (or toggle the entry if already listed) and enable `/Applications/BatonBar.app`.
+
+### 3. Connect Host AI Hooks
+1. Open the BatonBar panel from the top notch / menu bar and click the gear icon **`Cài đặt`** (*Settings*).
+2. Click **`Nối`** (*Connect*) next to each AI you use (**Claude Code**, **Antigravity**, **Codex (ChatGPT)**). A green dot indicates the hook is connected.
+3. **Codex trust step:** After connecting Codex, the row shows an orange dot with **`Codex: chờ bạn tin cậy`** (*Codex: waiting for you to trust*). Open **ChatGPT → Settings → Hooks** and trust the `batonbar-hook` entries. Until you trust them, Codex ignores the hooks and writes trust status to `~/.codex/config.toml`.
+
+### 4. Optional: Install, Enable, and Verify the Antigravity Sidecar
+Only needed if you want to use **`Gửi luôn`** (*Send now*) directly into an Antigravity session (without the sidecar, you can still use **`Dán`** / *Paste*).
+1. Copy the sidecar definition into Antigravity's sidecars folder and make the script executable:
+   ```bash
+   mkdir -p ~/.gemini/config/sidecars
+   cp -R sidecar/batonbar-gui-phieu ~/.gemini/config/sidecars/batonbar-gui-phieu
+   chmod +x ~/.gemini/config/sidecars/batonbar-gui-phieu/gui-phieu.sh
+   ```
+2. Open Antigravity and enable the sidecar named **`BatonBar: gửi phiếu`** (*BatonBar: send ticket*).
+3. Verify the sidecar is running and listening on its named pipe:
+   ```bash
+   [ -p ~/.gemini/antigravity/sidecar_data/batonbar-gui-phieu/data/hop-thu ] && echo "Sidecar pipe ready"
+   pgrep -fl "batonbar-gui-phieu/gui-phieu.sh"
+   ```
+
+### 5. First Ticket Handoff Example (Using Dummy Data)
+1. **Ask the source AI to write a ticket** (include the word `"phiếu"` or `"phieu"` so the hook injects the ticket format instructions; see *AI Prompt Context Injection* below):
+   > *"Viết phiếu cho Codex kiểm tra hàm `parseDemo` trong `src/demo.swift`."*
+2. **Expected ticket file:** The source AI creates a new Markdown file under `~/Claude/trao-doi/`, for example `~/Claude/trao-doi/2026-01-15-0930-check-demo.md`:
+   ```markdown
+   ---
+   tu: Claude
+   gui: Codex
+   viec: Check edge cases in parseDemo
+   du-an: demo-app
+   ---
+
+   ## Task
+   Review `parseDemo` in `src/demo.swift` for empty input handling.
+
+   ## Verification
+   Run unit tests and report findings without editing files.
+   ```
+   *(Omit `du-an:` if you are not using a project group; when you pair sessions into a project group named `demo-app`, BatonBar uses `du-an: demo-app` to match the right target session.)*
+3. **Pick the right target session:** BatonBar detects the new ticket (after 2 seconds) and shows it in the toast and in the **`Tổng quan`** (*Overview*) tab with the matched target session line `Claude gửi Codex · vào “<session name>”` (or `Claude gửi Codex · demo-app · vào “<session name>”` when grouped).
+4. **Deliver the ticket:**
+   - Click **`Gửi luôn`** (*Send now*) to send the handoff message directly into the matched session without pressing Enter.
+   - Or click **`Dán`** (*Paste*) — or **`Đưa sang Codex`** (*Hand off to Codex*) when direct send is unavailable — to focus the target app and paste `Xem phiếu này của Claude: "~/Claude/trao-doi/2026-01-15-0930-check-demo.md"`. Review the target chat window and press `Enter` yourself.
+5. **Confirm receipt:**
+   - With **`Gửi luôn`**, BatonBar watches the target session log (and `ket-qua.txt` for Antigravity) and dismisses the ticket automatically once delivery is confirmed. If receipt cannot be confirmed in time, BatonBar shows **`Chưa rõ Codex đã nhận`** (*Uncertain whether Codex received it*) in orange and disables direct resend so you can check the chat manually first.
+   - With **`Dán`** (or manual paste), once you press `Enter` in the target AI app, `batonbar-hook` detects the ticket filename in your prompt and auto-dismisses the pending ticket.
 
 ## Run the Isolated Test Suite
 ```bash
@@ -53,6 +113,15 @@ BatonBar is a local-only app designed around explicit user control:
   - `~/.gemini/config/hooks.json` (under the `"batonbar"` key)
   - `~/.codex/hooks.json`
   - If a config file already exists before BatonBar first adds its hook, BatonBar saves a snapshot alongside it with the `.batonbar-backup` suffix; if the config file did not exist yet when hooks were enabled, no `.batonbar-backup` file is created. Disconnecting hooks from BatonBar Settings removes only BatonBar's hook entries and preserves unrelated settings.
+- **AI Prompt Context Injection (not ticket sending):**
+  - When hooks are enabled and your prompt contains `"phiếu"` or `"phieu"` (case- and diacritic-insensitive), `batonbar-hook` returns a short instruction block to the host AI's prompt context (`additionalContext` for Claude Code / Codex; `injectSteps` for Antigravity).
+  - The injected instructions describe the ticket folder path (`~/Claude/trao-doi`), the Markdown filename and frontmatter format (`tu`, `gui`, `viec`, plus `du-an` if the session belongs to a project group), handling rules (do not edit another AI's ticket, treat incoming tickets as proposals to verify independently, only edit files when the user asks, and follow `LUAT-CHUNG.md` if present), and remind the AI that **the user** transfers tickets via BatonBar rather than the AI sending them itself.
+  - Injecting these instructions into prompt context is **separate from sending a ticket** — BatonBar never sends a ticket or writes files during context injection.
+  - Note: the English word `"ticket"` alone does **not** currently trigger this convention injection (only `"phiếu"` / `"phieu"`).
+- **Keep Awake (`Giữ máy thức`) & Power Management:**
+  - When you toggle **`Giữ máy thức`** (*Keep awake*) on in **`Cài đặt`** (*Settings*), in addition to standard IOKit power assertions, BatonBar may run `sudo -n /usr/bin/pmset -a disablesleep 1` to prevent sleep across all power sources (`-a`), including when the lid is closed.
+  - Because `-n` (non-interactive) is used, this command **never prompts for a password** and fails silently if no matching sudo permission already exists on the machine. BatonBar does not ask you to relax `sudo` rules and we do not recommend modifying `sudoers` for this feature.
+  - BatonBar attempts to restore normal sleep (`sudo -n /usr/bin/pmset -a disablesleep 0`) when you turn **`Giữ máy thức`** off, when you quit BatonBar, and on next launch if the previous run exited unexpectedly (and retries periodically if `SleepDisabled` remains set). Because restoration depends on system permissions and other apps, BatonBar cannot guarantee that `disablesleep` is always restored to `0`.
 - **Host AI data inspected (read-only):**
   - **Claude:** `~/.claude/sessions/<pid>.json`, `~/.claude/projects/`, and `~/Library/Application Support/Claude/claude-code-sessions/`.
   - **Codex:** `~/.codex/config.toml` (to check whether hooks are trusted), `~/.codex/session_index.jsonl`, `~/.codex/.codex-global-state.sqlite` (opened read-only), `~/.codex/state_5.sqlite` (opened read-only to locate each thread's session log), `~/.codex/queue_1.sqlite` (opened read-only to check queued items), and the Codex session log file (`rollout_path`) to confirm ticket delivery.
@@ -61,7 +130,7 @@ BatonBar is a local-only app designed around explicit user control:
 - **Optional Antigravity sidecar IPC (read & write):**
   - Under `~/.gemini/antigravity/sidecar_data/batonbar-gui-phieu/data/`, BatonBar **reads** `ket-qua.txt` for delivery status and **writes** the target session ID and ticket filename to the named pipe `hop-thu` when you explicitly trigger a handoff.
 - **Local data stored by BatonBar & retention:**
-  - `~/Library/Application Support/BatonBar/`: helper binaries (`batonbar-hook`, `batonbar-ctl`), Unix socket (`hook.sock`), Claude waiter sockets (`cho/`), and Rewind APFS snapshots (automatically pruned after **7 days**).
+  - `~/Library/Application Support/BatonBar/`: helper binaries (`batonbar-hook`, `batonbar-ctl`), Unix socket (`hook.sock`), Claude waiter sockets (`cho/`), and Rewind APFS snapshots. Completed Rewind snapshots are pruned after **7 days**, and may also be pruned **before 7 days** once the estimated total size of snapshotted file versions that differ from the current files on disk exceeds **1,000,000,000 bytes**; the newest completed snapshot per watched folder is exempt from the size cap, but still subject to the 7-day age limit.
   - `UserDefaults` (`io.github.saltnist.batonbar`): app preferences, project groups, pinned tray folders, watched Rewind folder paths, and ticket ledgers (`ticketsSent`, `ticketsDone`, pruned against tickets still present in `~/Claude/trao-doi/`).
   - **Clipboard history (opt-in, off by default):** held **in memory only** and cleared when BatonBar quits. Skips password-manager / concealed pasteboard types (`org.nspasteboard.ConcealedType`, `TransientType`, `AutoGeneratedType`, `com.agilebits.onepassword`).
   - **Scratchpad notes:** plain Markdown file at `~/Ghi chú nhanh.md` (override with `BATONBAR_NOTES`), kept until you edit or delete it.
@@ -75,32 +144,41 @@ BatonBar is a local-only app designed around explicit user control:
 
 To remove BatonBar cleanly, follow this order:
 
-1. **Disconnect hooks inside BatonBar Settings before quitting the app** for Claude Code, Antigravity, and Codex. This removes only BatonBar's entries and keeps any other settings you added later.
+1. **Disconnect hooks inside BatonBar Settings before quitting the app:** open **`Cài đặt`** (*Settings*) and click **`Ngắt`** (*Disconnect*) for Claude Code, Antigravity, and Codex. This removes only BatonBar's entries and preserves any other settings you added later.
    - *Manual recovery only (if you cannot disconnect in-app):* Do **not** blindly overwrite your current config with `.batonbar-backup`, as that can erase settings added after hooks were first enabled (and no `.batonbar-backup` exists if the config file did not exist when you first connected). Instead, back up your current config first, diff it against `.batonbar-backup` (if present), and merge only the entries you need.
-2. **Stop and remove the optional Antigravity sidecar** (`batonbar-gui-phieu`) if you enabled it.
-3. **Quit BatonBar** (`Thoát BatonBar` in Settings).
-4. **Delete the app and local data:**
+2. **Disable Launch at Login (if enabled):** in **`Cài đặt`** (*Settings*), toggle **`Tự mở khi đăng nhập`** (*Launch at login*) to **`Tắt`** (*Off*), or remove BatonBar from **System Settings → General → Login Items**.
+3. **Stop and remove the optional Antigravity sidecar (if installed):**
+   - Disable/stop **`BatonBar: gửi phiếu`** inside Antigravity.
+   - Remove the sidecar definition and runtime data directories:
+     ```bash
+     rm -rf ~/.gemini/config/sidecars/batonbar-gui-phieu \
+            ~/.gemini/antigravity/sidecar_data/batonbar-gui-phieu
+     ```
+4. **Quit BatonBar:** click **`Thoát BatonBar`** (*Quit BatonBar*) in **`Cài đặt`**.
+5. **Delete the app and BatonBar-owned local data:**
    ```bash
    rm -rf /Applications/BatonBar.app ~/Library/Application\ Support/BatonBar
    defaults delete io.github.saltnist.batonbar
    ```
-5. **Revoke Accessibility permission:** remove `BatonBar.app` from **System Settings → Privacy & Security → Accessibility**.
+6. **Revoke Accessibility permission:** remove `BatonBar.app` from **System Settings → Privacy & Security → Accessibility**.
 
 **What is permanently deleted vs. preserved:**
 - Deleting `~/Library/Application Support/BatonBar` **permanently removes all Rewind checkpoints**, helper binaries, and sockets.
 - Running `defaults delete io.github.saltnist.batonbar` removes project groups, preferences, and ticket ledgers.
-- Your Markdown notes (`~/Ghi chú nhanh.md`) and ticket files (`~/Claude/trao-doi/`) are **not** deleted automatically; remove them manually only if you no longer need them.
+- **Remaining backup files (`.batonbar-backup`):** any `.batonbar-backup` files created alongside `~/.claude/settings.json`, `~/.gemini/config/hooks.json`, or `~/.codex/hooks.json` are kept for safety. After confirming your active AI configs work without BatonBar hooks, you may delete those `.batonbar-backup` files manually (never copy them back blindly over newer configs).
+- **Remaining user files (`~/Ghi chú nhanh.md` and `~/Claude/trao-doi/`):** these are **not** deleted automatically. Only remove them manually if you are sure no other app or workflow (such as a separate personal companion install) shares them.
 
 ## Known Limitations
 - **macOS Apple Silicon only:** Not tested on Intel Macs or macOS < 14.
 - **Vietnamese UI:** Interface labels and messages are currently in Vietnamese.
-- **No self-contained `.dmg` yet:** Build locally from source with `./build.sh`.
+- **No self-contained `.dmg` yet (not notarized):** Build locally from source with `./build.sh`. Ad-hoc builds (`codesign -s -`) may require re-granting Accessibility permission after rebuilds.
 - **Single instance per macOS user account:** Do not run two companion instances simultaneously on the same account, as both monitor global hotkeys and the shared ticket/notes paths.
 - **No silent auto-send or automatic paste fallback:** Every handoff requires an explicit user click. If direct delivery is **refused or fails before sending**, the ticket stays open so you can retry or use **Paste** manually. If delivery status is **uncertain** (for example, the target app did not confirm receipt in time or its internal format changed), BatonBar locks direct send and does **not** auto-retry or auto-paste — check the target session first before manually pasting to avoid duplicate messages. **Paste** never presses `Enter` automatically.
 - **Rewind limitations:**
   - Snapshots copy individual regular files via `clonefile` (`CLONE_NOFOLLOW`, symlinks are not followed) on the same **APFS** volume.
   - Skipped directories: `.git`, `node_modules`, `.venv`, `build`, `.build`, `__pycache__`.
-  - Limits: up to **20,000 files**, skips file contents over **50 MB** or dataless cloud files, requires at least **5 GB** free disk space, and retains snapshots for up to **7 days**.
+  - Limits: up to **20,000 files**, skips file contents over **50 MB** or dataless cloud files, requires at least **5 GB** free disk space.
+  - Retention & pruning: completed snapshots are retained for up to **7 days**, and may be pruned **before 7 days** when the estimated total size of snapshotted file versions that differ from the current files on disk exceeds **1,000,000,000 bytes**. The newest completed snapshot per watched folder is exempt from the size cap, but still subject to the 7-day age limit.
   - Snapshotting or restoring can fail on non-APFS / cross-volume paths (`EXDEV` / `ENOTSUP`), low disk space, permission errors, timeouts, or concurrent edits during atomic swap (`renamex_np`).
   - **Diff view vs. restore:** In-app diff preview only reads regular files up to **2 MB** (and not dataless), whereas restore covers snapshotted files up to 50 MB (newly added files are moved to Trash). Always keep independent Git commits or backups.
 
