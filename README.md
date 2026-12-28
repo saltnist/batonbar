@@ -54,7 +54,7 @@ Because macOS does not always show an automatic prompt on first launch for ad-ho
 ### 3. Connect Host AI Hooks
 1. Open the BatonBar panel from the top notch / menu bar and click the gear icon **`Cài đặt`** (*Settings*).
 2. Click **`Nối`** (*Connect*) next to each AI you use (**Claude Code**, **Antigravity**, **Codex (ChatGPT)**). A green dot indicates the hook is connected.
-3. **Codex trust step:** After connecting Codex, the row shows an orange dot with **`Codex: chờ bạn tin cậy`** (*Codex: waiting for you to trust*). Open **ChatGPT → Settings → Hooks** and trust the `batonbar-hook` entries. Until you trust them, Codex ignores the hooks and writes trust status to `~/.codex/config.toml`.
+3. **Codex trust step:** After connecting Codex, the row shows an orange dot with **`Codex: chờ bạn tin cậy`** (*Codex: waiting for you to trust*) — this is normal and not an error. Open **ChatGPT → Settings → Hooks** and trust the `batonbar-hook` entries. Until you trust them, Codex ignores the hooks; once trusted, Codex records trust status in `~/.codex/config.toml` and the dot turns green.
 
 ### 4. Optional: Install, Enable, and Verify the Antigravity Sidecar
 Only needed if you want to use **`Gửi luôn`** (*Send now*) directly into an Antigravity session (without the sidecar, you can still use **`Dán`** / *Paste*).
@@ -94,7 +94,7 @@ Only needed if you want to use **`Gửi luôn`** (*Send now*) directly into an A
    ## Verification
    Reply with a short summary of three features from `README.md` and confirm no files were modified.
    ```
-   *(Omit `du-an:` if you are not using a project group; when you pair sessions into a project group named `batonbar-test`, BatonBar uses `du-an: batonbar-test` to match the right target session.)*
+   *(Omit `du-an:` if you are not using a project group; when you pair sessions into a project group, `du-an:` must match the exact project group name configured in BatonBar. If a ticket omits `du-an:` or the name does not match, **`Dán`** pastes into whichever chat window is currently open in the target app instead of blocking a mismatched session.)*
 4. **Pick the right target session:** BatonBar detects the new ticket (after 2 seconds) and shows it in the toast and in the **`Tổng quan`** (*Overview*) tab with the matched target session line `Claude gửi Codex · vào “<session name>”` (or `Claude gửi Codex · batonbar-test · vào “<session name>”` when grouped).
 5. **Deliver the ticket:**
    - Click **`Gửi luôn`** (*Send now*) to send the handoff message directly into the matched session without pressing Enter.
@@ -166,6 +166,7 @@ To remove BatonBar cleanly, follow this order:
    rm -rf /Applications/BatonBar.app ~/Library/Application\ Support/BatonBar
    defaults delete io.github.saltnist.batonbar
    ```
+   *(If `defaults delete` prints `Domain 'io.github.saltnist.batonbar' not found`, that is normal and means no preferences domain remains.)*
 6. **Revoke Accessibility permission:** remove `BatonBar.app` from **System Settings → Privacy & Security → Accessibility**.
 
 **What is permanently deleted vs. preserved:**
