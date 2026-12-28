@@ -122,12 +122,24 @@ func extractSeenTickets(_ prompt: String) -> [String] {
         }
         guard let matchedPrefix = prefixes.first(where: { candidate.hasPrefix($0) }) else { continue }
         let name = String(candidate.dropFirst(matchedPrefix.count))
-        guard name.hasSuffix(".md"), !name.isEmpty, !name.contains("/"),
-              !name.unicodeScalars.contains(where: { [.control, .lineSeparator, .paragraphSeparator].contains($0.properties.generalCategory) }),
-              !seen.contains(name) else { continue }
+        guard validTicketFileName(name), !seen.contains(name) else { continue }
         seen.append(name)
     }
     return seen
+}
+func validTicketFileName(_ name: String) -> Bool {
+    guard name.hasSuffix(".md"), name.count > 3, name.utf8.count <= 200 else { return false }
+    let scalars = name.unicodeScalars
+    guard let first = scalars.first, first != ".", first != " ", first.properties.generalCategory != .nonspacingMark else { return false }
+    return scalars.allSatisfy { s in
+        if s == "." || s == "_" || s == "-" || s == " " { return true }
+        switch s.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter, .nonspacingMark, .decimalNumber:
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 // Nhận cả khi gõ "phieu" không dấu.

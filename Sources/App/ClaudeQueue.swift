@@ -37,7 +37,7 @@ enum ClaudeQueue {
     }
 
     static func send(_ text: String, key: String, to chat: String) -> Direct.Start {
-        guard !text.contains(where: \.isNewline), text.utf8.count < 4000 else { return .failed("Tên file phiếu không hợp lệ, hãy dùng nút Dán") }
+        guard Ticket.validFileName(key), !text.contains(where: \.isNewline), text.utf8.count < 4000 else { return .failed("Tên file phiếu không hợp lệ") }
         guard let log = log(chat), let size = (try? FileManager.default.attributesOfItem(atPath: log))?[.size] as? UInt64,
               let now = live(chat) else { return .failed("Không đọc được phiên Claude") }
         guard now.idle else { return .busy }

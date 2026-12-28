@@ -57,9 +57,15 @@ extension Model {
     }
     /// `waited`: phiếu đã chờ phiên này xong. Khi đó phiên có thể đang ở nền, và nếu lại bận thì trả phiếu về chứ không chờ tiếp.
     func deliver(_ t: Ticket, to chat: DirectChat, waited: Bool) {
+        let file = (t.path as NSString).lastPathComponent
+        guard Ticket.validFileName(file) else {
+            tickets.end(t, sent: false)
+            notSent("Tên file phiếu không hợp lệ")
+            return
+        }
         toast = nil   // thông báo phiếu mới còn hiện thì sẽ che các lời báo sau
         show(Toast(symbol: "paperplane.fill", good: true, title: "Đang gửi cho \(chat.app)", text: chat.name))
-        let text = "Xem phiếu này của \(t.from): \"\(t.path)\"", file = (t.path as NSString).lastPathComponent
+        let text = "Xem phiếu này của \(t.from): \"\(t.path)\""
         if chat.app != "Codex" { tickets.receiving.insert(chat.session) }
         Task.detached(priority: .userInitiated) { [reader] in
             defer { Task { @MainActor in

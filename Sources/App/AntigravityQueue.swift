@@ -31,7 +31,7 @@ enum AntigravityQueue {
     }
 
     static func send(file: String, to chat: String) -> Direct.Start {
-        guard file.hasSuffix(".md"), !file.contains("/"), !file.contains(where: \.isNewline), file == file.trimmingCharacters(in: .whitespaces) else { return .failed("Tên file phiếu không hợp lệ, hãy dùng nút Dán") }
+        guard Ticket.validFileName(file) else { return .failed("Tên file phiếu không hợp lệ") }
         let log = log(chat)
         guard let size = logSize(chat), let idle = idle(chat) else { return .failed("Không đọc được phiên Antigravity") }
         guard idle else { return .busy }

@@ -9,7 +9,15 @@ rm -f "$IN"; mkfifo "$IN" || exit 1
 touch "$OUT" "$SENT"
 exec 3<>"$IN"
 echo "sẵn sàng"
-say() { printf '%s\t%s\t%s\n' "$1" "$(date +%s)" "$2" >> "$OUT"; }
+say() {
+  local k="${1//$'\t'/ }"
+  k="${k//$'\r'/ }"; k="${k//$'\n'/ }"
+  printf '%s\t%s\t%s\n' "$k" "$(date +%s)" "$2" >> "$OUT"
+}
+# Quy tắc tên file phiếu đồng nhất với Ticket.validFileName trong Tickets.swift.
+valid_name() {
+  /usr/bin/perl -e 'use Encode; my $raw = $ARGV[0]; exit(1) if length($raw) > 200; my $s = eval { decode("UTF-8", $raw, Encode::FB_CROAK) }; exit(1) if $@; exit($s =~ /\A(?![. \p{Mn}])[\p{L}\p{Mn}\p{Nd}._ -]+\.md\z/ ? 0 : 1)' -- "$1"
+}
 # In "<người gửi> <người nhận>". Phải đọc giống Ticket.parse trong Tickets.swift của BatonBar.
 head_of() {
   LC_ALL=C awk '
@@ -32,7 +40,7 @@ while :; do
   # Mỗi phút dậy một lần; Antigravity không còn thì tự thoát.
   IFS=' ' read -r -t 60 -u 3 id name || { kill -0 "$PPID" 2>/dev/null || exit 0; continue; }
   f="$T/$name"
-  if ! [[ "$id" =~ $uuid ]] || [[ "$name" == */* || "$name" != *.md ]] || [ -L "$f" ] || [ ! -f "$f" ]; then say "$name" "từ chối: phiên hoặc phiếu không hợp lệ"; continue; fi
+  if ! [[ "$id" =~ $uuid ]] || ! valid_name "$name" || [ -L "$f" ] || [ ! -f "$f" ]; then say "$name" "từ chối: phiên hoặc phiếu không hợp lệ"; continue; fi
   read -r from to <<< "$(head_of "$f")"
   if [ "$to" != Antigravity ] || [[ "$from" != Claude && "$from" != Codex ]]; then say "$name" "từ chối: không phải phiếu gửi Antigravity"; continue; fi
   if grep -qxF -- "$name" "$SENT"; then say "$name" "đã gửi từ trước"; continue; fi

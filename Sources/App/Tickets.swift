@@ -32,13 +32,30 @@ struct Ticket: Equatable, Identifiable {
                       project: head["du-an"].map(Project.clean).flatMap { $0.isEmpty ? nil : $0 })
     }
 
+    /// Tên file phiếu an toàn: chỉ gồm chữ (kể cả tiếng Việt NFC/NFD), số, dấu cách thường, `.`, `_`, `-`;
+    /// bắt buộc đuôi `.md`, không bắt đầu bằng `.`, dấu cách hay dấu tổ hợp, tối đa 200 byte UTF-8.
+    static func validFileName(_ name: String) -> Bool {
+        guard name.hasSuffix(".md"), name.count > 3, name.utf8.count <= 200 else { return false }
+        let scalars = name.unicodeScalars
+        guard let first = scalars.first, first != ".", first != " ", first.properties.generalCategory != .nonspacingMark else { return false }
+        return scalars.allSatisfy { s in
+            if s == "." || s == "_" || s == "-" || s == " " { return true }
+            switch s.properties.generalCategory {
+            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter, .nonspacingMark, .decimalNumber:
+                return true
+            default:
+                return false
+            }
+        }
+    }
+
     /// Phiếu của 7 ngày gần đây, mới nhất trước. File đang được viết dở (vừa đổi dưới 2 giây) thì để lần sau.
     static func scan(_ folders: [String] = [home]) -> [Ticket] {
         var out: [Ticket] = []
         for f in folders {
             let dir = f + "/" + folderName
             guard let (_, d) = RewindStore.mark(dir), d.st_mode & S_IFMT == S_IFDIR else { continue }
-            for name in (try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? [] where name.hasSuffix(".md") && !name.hasPrefix(".") {
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? [] where validFileName(name) {
                 let path = dir + "/" + name
                 guard let (m, st) = RewindStore.mark(path), st.st_mode & S_IFMT == S_IFREG, m.size < 200_000, st.st_flags & UInt32(SF_DATALESS) == 0 else { continue }
                 let when = Date(timeIntervalSince1970: Double(m.sec) + Double(m.nsec) / 1e9), age = Date().timeIntervalSince(when)
@@ -53,7 +70,7 @@ struct Ticket: Equatable, Identifiable {
     /// Cách viết phiếu, kèm khi người dùng nhắc tới "phiếu". Nhờ vậy không phải sửa cấu hình của AI nào.
     static func guide(_ folders: [String] = [home], project: String? = nil) -> String {
         """
-        Quy ước phiếu giữa Claude, Antigravity và Codex (ChatGPT): khi người dùng nhờ viết hoặc trả lời phiếu, tạo một file mới `<ngày-giờ>-<tên-ngắn>.md` trong \(folders.map { "\"\($0)/\(folderName)\"" }.joined(separator: " hoặc ")), mở đầu đúng dạng:
+        Quy ước phiếu giữa Claude, Antigravity và Codex (ChatGPT): khi người dùng nhờ viết hoặc trả lời phiếu, tạo một file mới `<ngày-giờ>-<tên-ngắn>.md` (tên file chỉ dùng chữ, số, dấu cách, `.`, `_`, `-`) trong \(folders.map { "\"\($0)/\(folderName)\"" }.joined(separator: " hoặc ")), mở đầu đúng dạng:
         ---
         tu: <tên bạn: Claude, Antigravity hoặc Codex>
         gui: <bên nhận, một trong ba tên trên>
@@ -288,6 +305,7 @@ enum Composer {
 extension Model {
     /// Dán chỉ vào được ô đang mở, nên phiếu của dự án phải xem ô đang mở có đúng là ô của dự án không.
     func hand(_ t: Ticket) {
+        guard Ticket.validFileName((t.path as NSString).lastPathComponent) else { notSent("Tên file phiếu không hợp lệ"); return }
         guard let own = projects.chat(for: t) else { paste(t); return }
         Task.detached(priority: .userInitiated) { [reader] in
             let open = reader.read([t.to]).current[t.to]
@@ -303,6 +321,7 @@ extension Model {
         show(Toast(symbol: "arrow.left.arrow.right", good: false, title: "Chưa dán, đang mở ô khác", text: "Mở “\(own.name)” trong \(t.to) rồi bấm Dán lại"))
     }
     private func paste(_ t: Ticket, _ own: Project.Chat? = nil) {
+        guard Ticket.validFileName((t.path as NSString).lastPathComponent) else { notSent("Tên file phiếu không hợp lệ"); return }
         let text = "Xem phiếu này của \(t.from): \"\(t.path)\""
         clipboard.copy(text)
         toast = nil

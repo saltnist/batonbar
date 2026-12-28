@@ -17,6 +17,7 @@ enum CodexQueue {
 
     /// `key` là đoạn chữ chỉ có trong câu này (tên file phiếu), dùng để nhận ra nó.
     static func send(_ text: String, key: String, to thread: String) -> Direct.Start {
+        guard Ticket.validFileName(key) else { return .failed("Tên file phiếu không hợp lệ") }
         guard let tool else { return .failed("ChatGPT chưa mở") }
         guard let log = query("state_5.sqlite", "SELECT rollout_path FROM threads WHERE id = ?1", [thread]),
               let size = (try? FileManager.default.attributesOfItem(atPath: log))?[.size] as? UInt64 else { return .failed("Không đọc được phiên Codex") }

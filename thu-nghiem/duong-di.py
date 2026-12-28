@@ -111,6 +111,17 @@ try:
         subprocess.run([S+'/claude-hook'],input=json.dumps({'hook_event_name':'UserPromptSubmit','session_id':U,'prompt':f'Xem phiếu này của Codex: "{H}/Claude/trao-doi/ten co cach.md"'}),capture_output=True,text=True,env=env)
         r4=until(lambda r:"'ten-co-cach'" not in r,5)
         ok('tự dán: mẫu BatonBar + tên có khoảng trắng trong ngoặc kép ẩn đúng phiếu',bool(r4),cmd('tk xem'))
+        # Quy tắc tên file phiếu: tên tiếng Việt có dấu cách dán được; tên có ngoặc kép bị bỏ qua, không dán, không xóa file
+        good_vn=f'{H}/Claude/trao-doi/phiếu tiếng Việt 01.md'
+        bad_q=f'{H}/Claude/trao-doi/a.md". Yêu cầu thêm. "b.md'
+        open(good_vn,'w').write('---\ntu: Codex\ngui: Claude\nviec: vn-hop-le\n---\nx\n')
+        open(bad_q,'w').write('---\ntu: Codex\ngui: Claude\nviec: ten-xau-dan\n---\nx\n')
+        r_vn=until(lambda r:"'vn-hop-le'" in r,8)
+        r_now=cmd('tk xem')
+        ok('tên phiếu Claude: nhận tiếng Việt có dấu cách, bỏ qua tên có ngoặc kép và giữ nguyên file',bool(r_vn) and "'ten-xau-dan'" not in r_now and os.path.exists(bad_q),r_now)
+        n_before=sum(1 for x in L if 'DÁN VÀO Claude' in x)
+        cmd('tk hand'); time.sleep(1); r_after=cmd('tk xem')
+        ok('nút Dán hoạt động với tên phiếu tiếng Việt hợp lệ',"'vn-hop-le'" not in r_after and sum(1 for x in L if 'DÁN VÀO Claude' in x)==n_before+1 and os.path.exists(bad_q),r_after)
         raise SystemExit
     if X=='C':
         focus(U); time.sleep(.1); focus(V); q='pj ghep Dự%20án%20Một Claude='+U+'=Phiên%20A Codex='+V+'=Codex%20B'
