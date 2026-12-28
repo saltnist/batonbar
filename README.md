@@ -9,7 +9,7 @@ BatonBar is a lightweight native macOS menu-bar / notch companion app (written i
 ## Key Features
 - **Live Agent Monitor:** Tracks active turns, background tasks, and open chat sessions across Claude, Codex, and Antigravity.
 - **Human-in-the-Loop Approvals:** Review tool requests directly from the top bar; requests truncated past 20,000 characters disable one-click approval so you always inspect the full command in the host AI app.
-- **Controlled Ticket Handoff & Project Groups:** Pair one chat per AI into a project group (`du-an: <project>`), queue handoffs safely when a target session is busy, and guarantee each ticket is sent at most once.
+- **Controlled Ticket Handoff & Project Groups:** Pair one chat per AI into a project group (`du-an: <project>`), queue handoffs when a target session is busy, and use best-effort at-most-once delivery (records each ticket before sending and flags uncertain deliveries for manual verification instead of auto-retrying).
 - **Local Checkpoints (Rewind):** Snapshot workspace changes per turn on APFS volumes so you can inspect diffs and roll back safely.
 - **Utilities:** Quick window switcher, clipboard history, scratchpad notes, keep-awake toggle, and media/brightness HUD.
 
@@ -24,7 +24,7 @@ BatonBar is a lightweight native macOS menu-bar / notch companion app (written i
 ```bash
 ./build.sh
 ```
-The compiled app bundle is written to `build/`.
+The compiled app bundle is written to `build/Notchy.app`. If no local signing certificate named `"Notchy Local Signing"` exists on your Mac, `build.sh` falls back to ad-hoc signing (`codesign -s -`), so macOS will prompt you to grant Accessibility permission on first launch.
 
 ## Run the Isolated Test Suite
 ```bash
@@ -35,7 +35,7 @@ The test harness builds a debug copy into a temporary directory under `/private/
 ## Known Limitations
 - **macOS Apple Silicon only:** Not tested on Intel Macs or macOS < 14.
 - **No self-contained `.dmg` yet:** Build locally from source with `./build.sh`.
-- **No silent auto-send:** Every handoff requires an explicit user click. If an AI app changes its internal SQLite or hook format, BatonBar fails safe and falls back to copy/paste.
+- **No silent auto-send:** Every handoff requires an explicit user click. When direct delivery is unavailable, refused, or an AI app changes its internal SQLite or hook format, BatonBar fails safe and falls back to clipboard copy/paste (it never presses Enter automatically).
 - **Internal identifiers:** Some source files and scripts retain internal `Notchy` identifiers for backwards compatibility with existing macOS Accessibility grants during transition.
 
 ## Contributing & Reporting Issues
@@ -43,4 +43,4 @@ The test harness builds a debug copy into a temporary directory under `/private/
 - Pull requests should keep changes minimal and pass `./thu-nghiem/chay.sh` (`62 / 62, 0 failures`).
 
 ## License
-Pending final selection by the maintainer (planned: MIT).
+Licensed under the [MIT License](LICENSE). All source code and the app icon (`Resources/Notchy.icns`) are original to this project and rely only on built-in macOS frameworks and the Python standard library.
