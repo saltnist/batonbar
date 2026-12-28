@@ -11,12 +11,13 @@ BatonBar is currently in **Beta** (source-only distribution). Security fixes are
 
 ## Reporting a Vulnerability
 
-Please **do not** report security vulnerabilities through public GitHub issues.
+Please **do not** post sensitive vulnerability details, proof-of-concept exploits, or personal data in public GitHub issues.
 
-Instead, use **GitHub Private Vulnerability Reporting** on this repository:
-- Open a private report at: `https://github.com/saltnist/batonbar/security/advisories/new`
+- If **GitHub Private Vulnerability Reporting** is enabled on this repository, submit a private report at:
+  `https://github.com/saltnist/batonbar/security/advisories/new`
+- If that link is unavailable (for example, while the repository is private or if private reporting has not been enabled yet), open a minimal public issue asking for a private contact channel **without** including any exploit details, sensitive paths, or reproduction steps.
 
-Include:
+When submitting a private report, include:
 - A clear description of the issue and its potential impact.
 - Minimal reproduction steps (and macOS version / host AI app version if relevant).
 - Never include real API keys, tokens, private transcripts, or personal data in your report.
