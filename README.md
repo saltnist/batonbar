@@ -71,32 +71,38 @@ Only needed if you want to use **`Gửi luôn`** (*Send now*) directly into an A
    pgrep -fl "batonbar-gui-phieu/gui-phieu.sh"
    ```
 
-### 5. First Ticket Handoff Example (Using Dummy Data)
-1. **Ask the source AI to write a ticket** (include the word `"phiếu"` or `"phieu"` so the hook injects the ticket format instructions; see *AI Prompt Context Injection* below):
-   > *"Viết phiếu cho Codex kiểm tra hàm `parseDemo` trong `src/demo.swift`."*
-2. **Expected ticket file:** The source AI creates a new Markdown file under `~/Claude/trao-doi/`, for example `~/Claude/trao-doi/2026-01-15-0930-check-demo.md`:
+### 5. First Ticket Handoff Example
+1. **Create the ticket folder first** (on a fresh macOS account it does not exist yet):
+   ```bash
+   mkdir -p "$HOME/Claude/trao-doi"
+   ```
+   The source AI needs write access to `$HOME/Claude/trao-doi` to create the ticket file, and the receiving AI needs read access to read it. If an AI app prompts for folder access, verify the exact path (`$HOME/Claude/trao-doi`) and grant only the access needed.
+2. **Open the cloned `batonbar` folder in the receiving AI session** (for example, Codex) and ask the source AI (for example, Claude Code) to write a harmless read-only ticket (include `"phiếu"` or `"phieu"` so the hook injects the ticket format instructions; see *AI Prompt Context Injection* below):
+   > *"Viết phiếu cho Codex mở `README.md` trong thư mục `batonbar` vừa clone và tóm tắt 3 tính năng chính, không sửa file."*
+3. **Expected ticket file:** The source AI creates a new Markdown file under `~/Claude/trao-doi/`, for example `~/Claude/trao-doi/2026-01-15-0930-summarize-readme.md`:
    ```markdown
    ---
    tu: Claude
    gui: Codex
-   viec: Check edge cases in parseDemo
-   du-an: demo-app
+   viec: Read README.md and summarize three key features
+   du-an: batonbar-test
    ---
 
    ## Task
-   Review `parseDemo` in `src/demo.swift` for empty input handling.
+   Open `README.md` in the cloned `batonbar` folder and summarize three key features in plain language. Do not edit any files.
 
    ## Verification
-   Run unit tests and report findings without editing files.
+   Reply with a short summary of three features from `README.md` and confirm no files were modified.
    ```
-   *(Omit `du-an:` if you are not using a project group; when you pair sessions into a project group named `demo-app`, BatonBar uses `du-an: demo-app` to match the right target session.)*
-3. **Pick the right target session:** BatonBar detects the new ticket (after 2 seconds) and shows it in the toast and in the **`Tổng quan`** (*Overview*) tab with the matched target session line `Claude gửi Codex · vào “<session name>”` (or `Claude gửi Codex · demo-app · vào “<session name>”` when grouped).
-4. **Deliver the ticket:**
+   *(Omit `du-an:` if you are not using a project group; when you pair sessions into a project group named `batonbar-test`, BatonBar uses `du-an: batonbar-test` to match the right target session.)*
+4. **Pick the right target session:** BatonBar detects the new ticket (after 2 seconds) and shows it in the toast and in the **`Tổng quan`** (*Overview*) tab with the matched target session line `Claude gửi Codex · vào “<session name>”` (or `Claude gửi Codex · batonbar-test · vào “<session name>”` when grouped).
+5. **Deliver the ticket:**
    - Click **`Gửi luôn`** (*Send now*) to send the handoff message directly into the matched session without pressing Enter.
-   - Or click **`Dán`** (*Paste*) — or **`Đưa sang Codex`** (*Hand off to Codex*) when direct send is unavailable — to focus the target app and paste `Xem phiếu này của Claude: "~/Claude/trao-doi/2026-01-15-0930-check-demo.md"`. Review the target chat window and press `Enter` yourself.
-5. **Confirm receipt:**
-   - With **`Gửi luôn`**, BatonBar watches the target session log (and `ket-qua.txt` for Antigravity) and dismisses the ticket automatically once delivery is confirmed. If receipt cannot be confirmed in time, BatonBar shows **`Chưa rõ Codex đã nhận`** (*Uncertain whether Codex received it*) in orange and disables direct resend so you can check the chat manually first.
-   - With **`Dán`** (or manual paste), once you press `Enter` in the target AI app, `batonbar-hook` detects the ticket filename in your prompt and auto-dismisses the pending ticket.
+   - Or click **`Dán`** (*Paste*) — or **`Đưa sang Codex`** (*Hand off to Codex*) when direct send is unavailable — to focus the target app and paste `Xem phiếu này của Claude: "~/Claude/trao-doi/2026-01-15-0930-summarize-readme.md"`. Always check the target chat window and press `Enter` yourself.
+6. **Confirm receipt and ticket dismissal:**
+   - With **`Gửi luôn`**, BatonBar watches the target session log (and `ket-qua.txt` for Antigravity) and dismisses the ticket automatically once delivery is confirmed. Confirm the receiving AI replies with the 3-feature summary from `README.md`. If receipt cannot be confirmed in time, BatonBar shows **`Chưa rõ Codex đã nhận`** (*Uncertain whether Codex received it*) in orange and disables direct resend so you can check the chat manually first.
+   - With **`Dán`** or **`Đưa sang Codex`**, BatonBar hides the ticket as soon as pasting starts — **before** you press `Enter` (though certain conditions such as switching chats or a clipboard change can reopen the ticket). Because hiding happens before submission, the ticket disappearing does **not** confirm the AI received it; verify the target chat window, press `Enter`, and confirm the receiving AI replies with the 3-feature summary.
+   - When you **paste the handoff line manually** yourself, `batonbar-hook` auto-dismisses the pending ticket only after the submitted prompt in the matching target AI app contains the expected handoff format.
 
 ## Run the Isolated Test Suite
 ```bash
@@ -116,7 +122,7 @@ BatonBar is a local-only app designed around explicit user control:
 - **AI Prompt Context Injection (not ticket sending):**
   - When hooks are enabled and your prompt contains `"phiếu"` or `"phieu"` (case- and diacritic-insensitive), `batonbar-hook` returns a short instruction block to the host AI's prompt context (`additionalContext` for Claude Code / Codex; `injectSteps` for Antigravity).
   - The injected instructions describe the ticket folder path (`~/Claude/trao-doi`), the Markdown filename and frontmatter format (`tu`, `gui`, `viec`, plus `du-an` if the session belongs to a project group), handling rules (do not edit another AI's ticket, treat incoming tickets as proposals to verify independently, only edit files when the user asks, and follow `LUAT-CHUNG.md` if present), and remind the AI that **the user** transfers tickets via BatonBar rather than the AI sending them itself.
-  - Injecting these instructions into prompt context is **separate from sending a ticket** — BatonBar never sends a ticket or writes files during context injection.
+  - Injecting these instructions into prompt context is **separate from sending a ticket** — it does not create or send a ticket on its own. (If Rewind is configured for watched folders, BatonBar may still create a separate Rewind checkpoint during the same turn.)
   - Note: the English word `"ticket"` alone does **not** currently trigger this convention injection (only `"phiếu"` / `"phieu"`).
 - **Keep Awake (`Giữ máy thức`) & Power Management:**
   - When you toggle **`Giữ máy thức`** (*Keep awake*) on in **`Cài đặt`** (*Settings*), in addition to standard IOKit power assertions, BatonBar may run `sudo -n /usr/bin/pmset -a disablesleep 1` to prevent sleep across all power sources (`-a`), including when the lid is closed.
