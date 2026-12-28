@@ -73,7 +73,11 @@ final class RenderWatcher {
     init(onMessage: @escaping @MainActor ([String: Any]) -> Void) { self.onMessage = onMessage }
 
     func tick() {
+        #if DEBUG
         let fake = ProcessInfo.processInfo.environment["BATONBAR_RENDER_CMD"]
+        #else
+        let fake: String? = nil
+        #endif
         let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.blackmagic-design.DaVinciResolve").first
         if app == nil && fake == nil {
             if let p = process { p.terminate(); process = nil; onMessage([:]) }
@@ -81,6 +85,7 @@ final class RenderWatcher {
         }
         guard process == nil else { return }
         let p = Process(), out = Pipe()
+        #if DEBUG
         if let fake {
             p.executableURL = URL(fileURLWithPath: "/usr/bin/python3"); p.arguments = [fake]
         } else {
@@ -88,6 +93,11 @@ final class RenderWatcher {
             p.executableURL = URL(fileURLWithPath: contents + "/Resources/ResolvePython/ResolvePython")
             p.arguments = [Paths.resource("render_watch.py"), contents + "/Libraries/Fusion/fusionscript.so"]
         }
+        #else
+        guard let contents = app?.bundleURL.map({ $0.path + "/Contents" }) else { return }
+        p.executableURL = URL(fileURLWithPath: contents + "/Resources/ResolvePython/ResolvePython")
+        p.arguments = [Paths.resource("render_watch.py"), contents + "/Libraries/Fusion/fusionscript.so"]
+        #endif
         p.standardOutput = out
         p.standardError = FileHandle.nullDevice
         do { try p.run() } catch { return }

@@ -33,7 +33,7 @@ P
 # Chữ ký cố định giúp macOS giữ quyền đã cấp sau mỗi lần build. Không có chứng chỉ thì ký tạm như cũ.
 SIGN=$(security find-identity -p codesigning | awk '/"BatonBar Local Signing"/{print $2; exit}')
 [ -n "$SIGN" ] || { SIGN=-; echo "Không thấy chứng chỉ BatonBar Local Signing, ký tạm: phải cấp lại quyền."; }
-codesign --force -s "$SIGN" "$APP/Contents/Resources/batonbar-hook" "$APP/Contents/Resources/batonbar-ctl"
-codesign --force -s "$SIGN" "$APP"
+codesign --force --options runtime -s "$SIGN" "$APP/Contents/Resources/batonbar-hook" "$APP/Contents/Resources/batonbar-ctl"
+codesign --force --options runtime -s "$SIGN" "$APP"
 rm -rf build/BatonBar.app && mv "$APP" build/BatonBar.app && rmdir build/moi
 echo "Xong: $PWD/build/BatonBar.app"
