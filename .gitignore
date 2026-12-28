@@ -3,3 +3,37 @@ build/
 *.swp
 *.log
 *.dmg
+
+# Internal project files & handoff artifacts
+/trao-doi
+/sao-luu/
+/BAN-GIAO.md
+/TIEN-TRINH.md
+/AUDIT*.md
+/BAO_CAO_*.md
+/HUONG_DAN_CAI.txt
+
+# Local env, secrets, certificates, databases, backups & caches
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.mobileprovision
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3*
+*.db
+*.db-wal
+*.db-shm
+*.db3*
+*.bak
+*.bak-*
+*.zip
+rewind/
+.rewind/
+__pycache__/
+*.pyc
