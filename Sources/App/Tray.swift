@@ -35,9 +35,9 @@ private final class Finished: @unchecked Sendable {
 
 extension Model {
     static let diskQueue = serial("disk"), toolQueue = serial("tool"), netQueue = serial("net")
-    static let cloudQueue = DispatchQueue(label: "notchy.cloud", qos: .utility, attributes: .concurrent)   // chỉ chờ, không chặn việc chép tiếp theo
+    static let cloudQueue = DispatchQueue(label: "batonbar.cloud", qos: .utility, attributes: .concurrent)   // chỉ chờ, không chặn việc chép tiếp theo
     static let readQueue = serial("read")
-    private static func serial(_ name: String) -> DispatchQueue { DispatchQueue(label: "notchy." + name, qos: .userInitiated) }
+    private static func serial(_ name: String) -> DispatchQueue { DispatchQueue(label: "batonbar." + name, qos: .userInitiated) }
 
     func addToTray(_ urls: [URL]) {
         for url in urls where !tray.contains(where: { $0.url == url }) {

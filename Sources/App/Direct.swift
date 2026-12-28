@@ -47,7 +47,7 @@ struct DirectChat: Equatable, Sendable {
 }
 
 extension Model {
-    /// Một lần bấm gửi đúng một phiếu. Ghi sổ trước khi gửi, nên dù Notchy tắt giữa chừng cũng không gửi lần hai.
+    /// Một lần bấm gửi đúng một phiếu. Ghi sổ trước khi gửi, nên dù BatonBar tắt giữa chừng cũng không gửi lần hai.
     func sendNow(_ t: Ticket) {
         guard let chat = tickets.chats[t.id] else { return }
         // Hai phiếu sát nhau vào một ô: phiên chưa kịp báo bận, nên phiếu sau sẽ chen ngang hoặc bị mất. Codex tự xếp hàng.

@@ -10,7 +10,7 @@ touch "$OUT" "$SENT"
 exec 3<>"$IN"
 echo "sẵn sàng"
 say() { printf '%s\t%s\t%s\n' "$1" "$(date +%s)" "$2" >> "$OUT"; }
-# In "<người gửi> <người nhận>". Phải đọc giống Ticket.parse trong Tickets.swift của Notchy.
+# In "<người gửi> <người nhận>". Phải đọc giống Ticket.parse trong Tickets.swift của BatonBar.
 head_of() {
   LC_ALL=C awk '
     function trim(s) { gsub(/^[ \t"\047]+|[ \t"\047]+$/, "", s); return s }

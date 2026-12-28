@@ -1,21 +1,21 @@
-// notch-ctl: báo tiến độ của lệnh terminal lên tai thỏ.
+// batonbar-ctl: báo tiến độ của lệnh terminal lên tai thỏ.
 import Foundation
 
 let help = """
-notch-ctl - báo tiến độ lên tai thỏ
+batonbar-ctl - báo tiến độ lên tai thỏ
 
-  notch-ctl run [-t tên] <lệnh...>             chạy lệnh, báo khi xong hoặc lỗi
-  notch-ctl set [id] [-t tên] [-m chữ] [-p %]  tạo hoặc cập nhật một mục
-  notch-ctl done [id] [-m chữ]                 đánh dấu đã xong
-  notch-ctl fail [id] [-m chữ]                 đánh dấu lỗi
-  notch-ctl notify <tiêu đề> [nội dung]        hiện một thông báo
+  batonbar-ctl run [-t tên] <lệnh...>             chạy lệnh, báo khi xong hoặc lỗi
+  batonbar-ctl set [id] [-t tên] [-m chữ] [-p %]  tạo hoặc cập nhật một mục
+  batonbar-ctl done [id] [-m chữ]                 đánh dấu đã xong
+  batonbar-ctl fail [id] [-m chữ]                 đánh dấu lỗi
+  batonbar-ctl notify <tiêu đề> [nội dung]        hiện một thông báo
 
-Trong lệnh chạy bằng "run", có thể bỏ id: notch-ctl set -p 40
+Trong lệnh chạy bằng "run", có thể bỏ id: batonbar-ctl set -p 40
 """
 
 signal(SIGPIPE, SIG_IGN)
 func fail(_ text: String, _ code: Int32) -> Never {
-    FileHandle.standardError.write(Data(("notch-ctl: " + text + "\n").utf8))
+    FileHandle.standardError.write(Data(("batonbar-ctl: " + text + "\n").utf8))
     exit(code)
 }
 
@@ -33,7 +33,7 @@ func deliver(_ message: [String: Any]) -> Bool {
 
 func deliverOrWarn(_ message: [String: Any]) -> Never {
     // Chỉ cảnh báo, để script dùng "set -e" không hỏng vì tai thỏ đang tắt.
-    if !deliver(message) { fail("app Notchy chưa chạy, bỏ qua", 0) }
+    if !deliver(message) { fail("app BatonBar chưa chạy, bỏ qua", 0) }
     exit(0)
 }
 
@@ -52,7 +52,7 @@ func parse(_ allowed: [String: String], stopAtFirstWord: Bool) -> (options: [Str
             guard i + 1 < args.count else { fail("thiếu giá trị sau \(a)", 64) }
             options[key] = args[i + 1]; i += 2; continue
         }
-        if a.hasPrefix("-") && a.count > 1 { fail("không hiểu \(a). Xem: notch-ctl help", 64) }
+        if a.hasPrefix("-") && a.count > 1 { fail("không hiểu \(a). Xem: batonbar-ctl help", 64) }
         if stopAtFirstWord { words += args[i...]; break }
         words.append(a); i += 1
     }
@@ -94,7 +94,7 @@ case "run":
             .merging(extra) { $1 })
     }
 
-    // Ctrl-C đến thẳng lệnh con; notch-ctl ở lại để báo kết quả.
+    // Ctrl-C đến thẳng lệnh con; batonbar-ctl ở lại để báo kết quả.
     var attr: posix_spawnattr_t?
     posix_spawnattr_init(&attr)
     var defaults = sigset_t()
@@ -125,5 +125,5 @@ case "run":
     exit(code)
 
 default:
-    fail("không có lệnh \"\(command)\". Xem: notch-ctl help", 64)
+    fail("không có lệnh \"\(command)\". Xem: batonbar-ctl help", 64)
 }

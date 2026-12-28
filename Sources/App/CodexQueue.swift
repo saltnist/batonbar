@@ -8,7 +8,7 @@ enum CodexQueue {
     /// Đường dẫn lệnh, hoặc nil nếu ChatGPT không chạy hoặc bản này không có lệnh.
     static var tool: String? {
         #if DEBUG
-        if let fake = ProcessInfo.processInfo.environment["NOTCHY_CODEX"] { return fake }
+        if let fake = ProcessInfo.processInfo.environment["BATONBAR_CODEX"] { return fake }
         #endif
         guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: Courier.bundle("Codex")).first?.bundleURL else { return nil }
         let path = app.path + "/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"

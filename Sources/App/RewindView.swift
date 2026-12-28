@@ -226,7 +226,7 @@ struct RewindView: View {
 
     @ViewBuilder private var turns: some View {
         if rewind.turns.isEmpty {
-            if rewind.folders.isEmpty { empty("Chọn thư mục dự án để Notchy lưu mốc trước mỗi lượt của Claude, Antigravity và Codex. AI sửa hỏng thì bạn trả lại được từng file.", "Chọn thư mục") }
+            if rewind.folders.isEmpty { empty("Chọn thư mục dự án để BatonBar lưu mốc trước mỗi lượt của Claude, Antigravity và Codex. AI sửa hỏng thì bạn trả lại được từng file.", "Chọn thư mục") }
             else { empty("Lượt nào làm đổi file sẽ hiện ở đây") }
         } else {
             ScrollView { LazyVStack(spacing: 0) { ForEach(rewind.turns) { t in

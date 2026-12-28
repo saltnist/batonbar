@@ -15,7 +15,7 @@ enum Tools {
     /// Ghi vào file tạm cạnh bản gốc rồi mới đổi sang tên thật, nên không để lại file dở dang.
     private static func output(for source: URL, _ label: String, _ ext: String, _ make: (URL) throws -> Void) throws -> URL {
         let folder = source.deletingLastPathComponent()
-        let part = folder.appendingPathComponent(".notchy-\(UUID().uuidString.prefix(8)).\(ext)")
+        let part = folder.appendingPathComponent(".batonbar-\(UUID().uuidString.prefix(8)).\(ext)")
         Leftovers.add(part)
         defer { try? FileManager.default.removeItem(at: part); Leftovers.remove(part) }
         try make(part)

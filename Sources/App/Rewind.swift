@@ -20,7 +20,7 @@ struct Turn: Codable, Equatable, Identifiable {
     var overlap = false          // có lượt khác chạy cùng lúc trên cùng thư mục
     var large: [String] = []     // file quá lớn, không được lưu
     var changes: [FileChange] = []
-    var planned: [String]?       // chỉ mốc hoàn tác: các file Notchy định đổi, ghi trước khi đổi để app bị tắt ngang vẫn biết
+    var planned: [String]?       // chỉ mốc hoàn tác: các file BatonBar định đổi, ghi trước khi đổi để app bị tắt ngang vẫn biết
     var isUndo: Bool { source == RewindStore.undoSource }
 }
 
@@ -38,13 +38,13 @@ final class RewindStore: @unchecked Sendable {
     var beforeCheck: () -> Void = {}   // chỉ dùng khi thử: giả lập app khác ghi vào đúng lúc tráo file
 
     let root: String
-    let queue = DispatchQueue(label: "local.notchy.rewind", qos: .userInitiated)
+    let queue = DispatchQueue(label: "io.github.saltnist.batonbar.rewind", qos: .userInitiated)
     var changed: @Sendable ([Turn]) -> Void = { _ in }
     // Chỉ đụng tới trên `queue`.
     private var turns: [Turn] = []
     private var pruning = false
     /// Đọc và xóa mốc cũ. Tách khỏi `queue` để không bao giờ làm chậm lúc chụp.
-    let cleaner = DispatchQueue(label: "local.notchy.rewind.cleaner", qos: .utility)
+    let cleaner = DispatchQueue(label: "io.github.saltnist.batonbar.rewind.cleaner", qos: .utility)
 
     init(root: String) { self.root = root }
 
@@ -74,7 +74,7 @@ final class RewindStore: @unchecked Sendable {
             defer { closedir(d) }
             while let e = readdir(d) {
                 let name = withUnsafePointer(to: &e.pointee.d_name) { $0.withMemoryRebound(to: CChar.self, capacity: Int(e.pointee.d_namlen) + 1) { String(cString: $0) } }
-                if name == "." || name == ".." || name == ".DS_Store" || name.hasPrefix(".notchy-tam-") { continue }
+                if name == "." || name == ".." || name == ".DS_Store" || name.hasPrefix(".batonbar-tam-") { continue }
                 let path = rel.isEmpty ? name : rel + "/" + name
                 guard let (m, st) = mark(base + "/" + path) else { continue }
                 switch st.st_mode & S_IFMT {
@@ -223,7 +223,7 @@ final class RewindStore: @unchecked Sendable {
         var t = turns[i]
         do {
             let all = try compare(t, with: now ?? t.folder, given ?? Self.scan(t.folder))
-            // Mốc hoàn tác chỉ ghi các file Notchy định đổi, để hoàn tác không gỡ nhầm phần app khác ghi.
+            // Mốc hoàn tác chỉ ghi các file BatonBar định đổi, để hoàn tác không gỡ nhầm phần app khác ghi.
             // APFS không phân biệt hoa thường, nên tên trên ổ có thể khác tên trong mốc. Lọc ra rỗng thì giữ hết, vì thà thừa còn hơn mất mốc.
             let mine = t.planned.map { p in let names = Set(p.map { $0.lowercased() }); return all.filter { names.contains($0.path.lowercased()) } }
             t.changes = mine.map { $0.isEmpty ? all : $0 } ?? all
@@ -412,7 +412,7 @@ final class RewindStore: @unchecked Sendable {
             try trash(URL(fileURLWithPath: live))   // vào Thùng rác nên nội dung nào cũng còn
             return
         }
-        let parent = (live as NSString).deletingLastPathComponent, temp = parent + "/.notchy-tam-" + UUID().uuidString
+        let parent = (live as NSString).deletingLastPathComponent, temp = parent + "/.batonbar-tam-" + UUID().uuidString
         try FileManager.default.createDirectory(atPath: parent, withIntermediateDirectories: true)
         guard clonefile(tree(t.id) + "/" + c.path, temp, UInt32(CLONE_NOFOLLOW)) == 0 else { throw RewindError("Không chép được bản cũ: \(String(cString: strerror(errno)))") }
         guard still() else { unlink(temp); throw busy }

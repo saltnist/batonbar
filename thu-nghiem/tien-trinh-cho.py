@@ -1,8 +1,8 @@
 import os,subprocess,json,time,socket,signal,shutil
-S=os.getcwd(); H=S+'/T'; shutil.rmtree(H,ignore_errors=True); os.makedirs(H+'/.claude/sessions'); os.makedirs(H+'/Library/Application Support/Notchy')
-U='aaaaaaaa-1111-4222-8333-000000000001'; P=H+'/Library/Application Support/Notchy/cho/'+U
+S=os.getcwd(); H=S+'/T'; shutil.rmtree(H,ignore_errors=True); os.makedirs(H+'/.claude/sessions'); os.makedirs(H+'/Library/Application Support/BatonBar')
+U='aaaaaaaa-1111-4222-8333-000000000001'; P=H+'/Library/Application Support/BatonBar/cho/'+U
 open('in.json','w').write(json.dumps({"session_id":U,"hook_event_name":"Stop","last_assistant_message":"x"}))
-env={'CFFIXED_USER_HOME':H,'HOME':H,'NOTCHY_SOCKET':H+'/none','PATH':'/usr/bin:/bin'}
+env={'CFFIXED_USER_HOME':H,'HOME':H,'BATONBAR_SOCKET':H+'/none','PATH':'/usr/bin:/bin'}
 def start(n,entry='claude-desktop'):
     f=open('out.txt','w'); p=subprocess.Popen(['/bin/sh','-c','sleep .3; exec "$0" "$@"',S+'/claude',S+'/claude-hook',str(n),'in.json'],env=env,stdout=f,stderr=f)
     json.dump({'pid':p.pid,'sessionId':U,'entrypoint':entry,'status':'idle'},open(f'{H}/.claude/sessions/{p.pid}.json','w')); time.sleep(.3+.4*n+.5); return p

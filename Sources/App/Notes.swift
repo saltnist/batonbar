@@ -4,7 +4,7 @@ import SwiftUI
 /// Ghi chú nhanh, lưu thành một file Markdown thường để mở được bằng app khác.
 @MainActor
 final class Notes: ObservableObject {
-    static let url = URL(fileURLWithPath: ProcessInfo.processInfo.environment["NOTCHY_NOTES"] ?? NSHomeDirectory() + "/Ghi chú nhanh.md")
+    static let url = URL(fileURLWithPath: ProcessInfo.processInfo.environment["BATONBAR_NOTES"] ?? NSHomeDirectory() + "/Ghi chú nhanh.md")
     @Published private(set) var text = ""
     @Published private(set) var problem: String?
     @Published var wantsFocus = false
@@ -40,7 +40,7 @@ final class Notes: ObservableObject {
         do {
             // File bị sửa ở nơi khác trong lúc đang gõ: giữ bản đó lại bên cạnh trước khi ghi.
             if let m = modified, m != onDisk {
-                let folder = Self.url.deletingLastPathComponent(), part = folder.appendingPathComponent(".notchy-\(UUID().uuidString.prefix(8)).md")
+                let folder = Self.url.deletingLastPathComponent(), part = folder.appendingPathComponent(".batonbar-\(UUID().uuidString.prefix(8)).md")
                 defer { Transfer.discard(part) }
                 try FileManager.default.copyItem(at: Self.url, to: part)
                 let kept = try Transfer.place(part, in: folder, name: "Ghi chú nhanh (bản khác).md")

@@ -1,8 +1,8 @@
 import AppKit
 import SQLite3
 
-/// Gửi một phiếu vào đúng phiên Antigravity qua sidecar "Notchy: gửi phiếu" (thư mục `sidecar/`), do Antigravity chạy và người dùng tự bật.
-/// Notchy chỉ ghi mã phiên và tên phiếu vào ống `hop-thu`; sidecar tự kiểm tra phiếu rồi mới gửi.
+/// Gửi một phiếu vào đúng phiên Antigravity qua sidecar "BatonBar: gửi phiếu" (thư mục `sidecar/`), do Antigravity chạy và người dùng tự bật.
+/// BatonBar chỉ ghi mã phiên và tên phiếu vào ống `hop-thu`; sidecar tự kiểm tra phiếu rồi mới gửi.
 /// Phiên đang bận thì tin sẽ chen giữa các bước của việc đang làm, nên chỉ gửi khi phiên rảnh.
 enum AntigravityQueue {
     private static var root: String { NSHomeDirectory() + "/.gemini/antigravity/" }
@@ -10,14 +10,14 @@ enum AntigravityQueue {
     /// Antigravity sập thì sidecar có thể còn sót và vẫn giữ ống, nên phải xem cả app.
     static var running: Bool {
         #if DEBUG
-        if let v = ProcessInfo.processInfo.environment["NOTCHY_ANTIGRAVITY"] { return FileManager.default.fileExists(atPath: v) }
+        if let v = ProcessInfo.processInfo.environment["BATONBAR_ANTIGRAVITY"] { return FileManager.default.fileExists(atPath: v) }
         #endif
         return !NSRunningApplication.runningApplications(withBundleIdentifier: Courier.bundle("Antigravity")).isEmpty
     }
 
     /// Mở ống để ghi. Không có ai đọc (sidecar chưa bật, Antigravity đã tắt) thì macOS từ chối ngay.
     private static func pipe() -> Int32? {
-        let path = root + "sidecar_data/notchy-gui-phieu/data/hop-thu"
+        let path = root + "sidecar_data/batonbar-gui-phieu/data/hop-thu"
         var s = stat()
         guard lstat(path, &s) == 0, s.st_mode & S_IFMT == S_IFIFO, s.st_uid == getuid() else { return nil }
         let fd = open(path, O_WRONLY | O_NONBLOCK | O_CLOEXEC)
@@ -57,7 +57,7 @@ enum AntigravityQueue {
         return .gone
     }
     private static func report(from: UInt64) -> (lines: [String], end: UInt64) {
-        guard let f = FileHandle(forReadingAtPath: root + "sidecar_data/notchy-gui-phieu/data/ket-qua.txt") else { return ([], 0) }
+        guard let f = FileHandle(forReadingAtPath: root + "sidecar_data/batonbar-gui-phieu/data/ket-qua.txt") else { return ([], 0) }
         defer { try? f.close() }
         guard let end = try? f.seekToEnd() else { return ([], 0) }
         guard from < end, (try? f.seek(toOffset: from)) != nil, let d = try? f.readToEnd() else { return ([], end) }

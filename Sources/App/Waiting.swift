@@ -1,6 +1,6 @@
 import Foundation
 
-/// Phiếu chờ Antigravity hoặc Claude làm xong việc hiện tại rồi mới gửi. Chỉ nằm trong bộ nhớ, nên Notchy tắt thì phiếu trở lại như chưa gửi.
+/// Phiếu chờ Antigravity hoặc Claude làm xong việc hiện tại rồi mới gửi. Chỉ nằm trong bộ nhớ, nên BatonBar tắt thì phiếu trở lại như chưa gửi.
 struct Waiting: Equatable {
     let ticket: Ticket, chat: DirectChat, until: Date
     var ending = false   // lượt đã xong, đang đợi thêm một chút trước khi gửi

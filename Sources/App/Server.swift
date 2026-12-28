@@ -45,7 +45,7 @@ final class Connection: @unchecked Sendable {
 }
 
 enum Server {
-    /// Trả false nếu đã có một bản Notchy khác đang chạy.
+    /// Trả false nếu đã có một bản BatonBar khác đang chạy.
     static func start(path: String, onMessage: @escaping @Sendable ([String: Any], Connection) -> Void,
                       onClose: @escaping @Sendable (Connection) -> Void) -> Bool {
         signal(SIGPIPE, SIG_IGN)

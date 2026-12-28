@@ -9,7 +9,7 @@ enum Diff {
     /// Chạy ngoài luồng chính.
     static func lines(_ old: Data?, _ new: Data?) throws -> [Line] {
         for d in [old, new].compactMap({ $0 }) where d.contains(0) || String(data: d, encoding: .utf8) == nil { throw RewindError("Không phải file văn bản, không xem được ở đây") }
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("notchy-" + UUID().uuidString)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("batonbar-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         defer { try? FileManager.default.removeItem(at: dir) }
         let a = dir.appendingPathComponent("a"), b = dir.appendingPathComponent("b")

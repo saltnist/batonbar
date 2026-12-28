@@ -34,7 +34,7 @@ final class SystemPower: PowerDevice {
     private func set(_ type: String, _ on: Bool) {
         if on, held[type] == nil {
             var id: IOPMAssertionID = 0
-            if IOPMAssertionCreateWithName(type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn), "Notchy keep awake" as CFString, &id) == kIOReturnSuccess { held[type] = id }
+            if IOPMAssertionCreateWithName(type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn), "BatonBar keep awake" as CFString, &id) == kIOReturnSuccess { held[type] = id }
         } else if !on, let id = held.removeValue(forKey: type) { IOPMAssertionRelease(id) }
     }
     func hold(system on: Bool) { set(kIOPMAssertPreventUserIdleSystemSleep, on) }
@@ -45,7 +45,7 @@ final class SystemPower: PowerDevice {
         var v: UInt64 = on ? 1 : 0
         _ = IOConnectCallScalarMethod(power, UInt32(kPMSetClamshellSleepState), &v, 1, nil, nil)
     }
-    private let queue = DispatchQueue(label: "notchy.power", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "batonbar.power", qos: .userInitiated)
     /// Cần quyền quản trị. Chỉ chạy được khi máy có sẵn quy tắc sudo cho đúng lệnh này (Power Protect của Amphetamine cài);
     /// không có thì sudo -n từ chối ngay, không hỏi mật khẩu.
     func forbidSleep(_ on: Bool, wait: Bool) {
@@ -124,7 +124,7 @@ final class Awake: ObservableObject {
     }
 
     /// Lần trước app bị tắt đột ngột trong lúc đang giữ: trả lại cách ngủ bình thường. Chỉ gọi khi đã chắc đây là
-    /// bản Notchy duy nhất, nếu không sẽ gạt mất công tắc mà bản kia đang giữ.
+    /// bản BatonBar duy nhất, nếu không sẽ gạt mất công tắc mà bản kia đang giữ.
     func restore() {
         if UserDefaults.standard.bool(forKey: "awakeHeld") { release(wait: false) }
         else if owes { device.forbidSleep(false, wait: false) }
@@ -140,7 +140,7 @@ final class Awake: ObservableObject {
         device.hold(system: true); device.hold(lid: true)
         // App khác (ví dụ Amphetamine) đã cấm ngủ sẵn thì để yên, lúc tắt cũng không gạt của họ.
         if owes || !device.sleepForbidden { owes = true; device.forbidSleep(true, wait: false) }
-        if activity == nil { activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Notchy keep awake") }
+        if activity == nil { activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "BatonBar keep awake") }
         on = true; ticks = 0; tries = 0; works = false; dark = false; slept = false
         plugged = device.battery == nil; renew = 0
         updateDisplay(); changed()

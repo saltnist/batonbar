@@ -154,8 +154,8 @@ final class Switcher: ObservableObject {
     var load: @Sendable ([NSRunningApplication]) -> [WindowInfo] = { WindowList.load($0) }      // bản thử thay bằng danh sách giả
     var focus: @Sendable (WindowInfo) -> Void = { WindowList.focus($0) }
 
-    private let queue = DispatchQueue(label: "notchy.windows", qos: .userInteractive)
-    private let actions = DispatchQueue(label: "notchy.focus", qos: .userInteractive)   // không phải xếp hàng sau việc liệt kê
+    private let queue = DispatchQueue(label: "batonbar.windows", qos: .userInteractive)
+    private let actions = DispatchQueue(label: "batonbar.focus", qos: .userInteractive)   // không phải xếp hàng sau việc liệt kê
     var front: @Sendable (pid_t) -> FrontWindow = { WindowList.front($0) }
     private let keys = CommandTab()
     private var recent: [FrontWindow] = []       // cửa sổ vừa dùng, mới nhất đứng đầu
@@ -191,7 +191,7 @@ final class Switcher: ObservableObject {
         if holding, keys.isOn, !NSEvent.modifierFlags.contains(.command) { handle(.cancel) }
     }
 
-    /// Đưa Notchy vào danh sách rồi mở trang Trợ năng; người dùng tự bật quyền ở đó.
+    /// Đưa BatonBar vào danh sách rồi mở trang Trợ năng; người dùng tự bật quyền ở đó.
     func askPermission() {
         _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
         // Hộp hỏi của macOS không phải lần nào cũng hiện, nên luôn mở thẳng trang cài đặt.

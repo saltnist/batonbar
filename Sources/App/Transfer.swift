@@ -44,7 +44,7 @@ enum Leftovers {
         DispatchQueue.global(qos: .utility).async {
             lock.lock(); let old = (UserDefaults.standard.stringArray(forKey: key) ?? []).filter { !live.contains($0) }; lock.unlock()
             for path in old {
-                let u = URL(fileURLWithPath: path), ours = u.lastPathComponent.range(of: "^\\.notchy-[0-9A-F]{8}([-.]|$)", options: .regularExpression) != nil
+                let u = URL(fileURLWithPath: path), ours = u.lastPathComponent.range(of: "^\\.batonbar-[0-9A-F]{8}([-.]|$)", options: .regularExpression) != nil
                 if ours {
                     // Ổ đang rút ra: để dành tới lúc gắn lại.
                     guard FileManager.default.fileExists(atPath: u.deletingLastPathComponent().path) else { continue }
@@ -89,7 +89,7 @@ enum Transfer {
         // Mỗi byte được chép một lần và đọc lại một lần để so.
         var finished: Int64 = 0
         for (s, bytes) in zip(slow, sizes) {
-            let part = folder.appendingPathComponent(".notchy-\(UUID().uuidString.prefix(8))-\(s.lastPathComponent)")
+            let part = folder.appendingPathComponent(".batonbar-\(UUID().uuidString.prefix(8))-\(s.lastPathComponent)")
             Leftovers.add(part)
             defer { discard(part); Leftovers.remove(part) }   // sau khi đổi tên thì không còn gì để xóa
             let before = try stamp(s)

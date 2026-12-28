@@ -315,7 +315,7 @@ struct SettingsMenu: View {
                 let on = model.connected.contains(t)
                 let wait = t == .codex && on && !model.codexTrusted
                 row(wait ? .orange : on ? .green : .gray, wait ? "Codex: chờ bạn tin cậy" : t.title, on ? "Ngắt" : "Nối") { model.toggle(t) }
-                    .help(wait ? "Mở ChatGPT > Settings > Hooks và tin cậy các hook notchy-hook. Trước đó Codex bỏ qua chúng." : "")
+                    .help(wait ? "Mở ChatGPT > Settings > Hooks và tin cậy các hook batonbar-hook. Trước đó Codex bỏ qua chúng." : "")
             }
             row(hud.enabled ? .green : .gray, "Âm lượng, độ sáng", hud.enabled ? "Tắt" : "Bật") { hud.enabled.toggle() }
             row(xdr.on ? .green : .gray, "Sáng XDR (tới 200%)", xdr.on ? "Tắt" : "Bật") { xdr.toggle() }
@@ -328,7 +328,7 @@ struct SettingsMenu: View {
             Rectangle().fill(.white.opacity(0.1)).frame(height: 1).padding(.horizontal, 8).padding(.vertical, 3)
             Button { NSApp.terminate(nil) } label: {
                 HoverRow(height: 32) { _ in
-                    HStack { Image(systemName: "power").font(.system(size: 11, weight: .medium)); Text("Thoát Notchy"); Spacer() }.foregroundStyle(Color(red: 1, green: 0.5, blue: 0.47))
+                    HStack { Image(systemName: "power").font(.system(size: 11, weight: .medium)); Text("Thoát BatonBar"); Spacer() }.foregroundStyle(Color(red: 1, green: 0.5, blue: 0.47))
                 }
             }.buttonStyle(.plain)
         }

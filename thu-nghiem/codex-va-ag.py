@@ -4,7 +4,7 @@ S = os.getcwd()
 X = sys.argv[1]  # 'CX' hoặc 'AG'
 H = S + '/' + X
 shutil.rmtree(H, ignore_errors=True)
-SUP = H + '/Library/Application Support/Notchy'
+SUP = H + '/Library/Application Support/BatonBar'
 os.makedirs(H + '/Claude/trao-doi')
 os.makedirs(SUP)
 os.makedirs(H + '/bin')
@@ -14,8 +14,8 @@ V = 'bbbbbbbb-1111-4222-8333-000000000002'
 
 env = {
     'CFFIXED_USER_HOME': H, 'HOME': H,
-    'NOTCHY_SOCKET': H + '/h.sock', 'NOTCHY_NOTES': H + '/n.md',
-    'NOTCHY_DOWNLOADS': H, 'NOTCHY_RENDER_CMD': '/dev/null',
+    'BATONBAR_SOCKET': H + '/h.sock', 'BATONBAR_NOTES': H + '/n.md',
+    'BATONBAR_DOWNLOADS': H, 'BATONBAR_RENDER_CMD': '/dev/null',
     'PATH': H + '/bin:/usr/bin:/bin',
 }
 
@@ -97,7 +97,7 @@ if X == 'CX':
     open(MODE, 'w').write('ok')
     open(CALLS, 'w').close()
 
-    # Fake codex binary (NOTCHY_CODEX)
+    # Fake codex binary (BATONBAR_CODEX)
     fake_codex = H + '/bin/codex-gia'
     open(fake_codex, 'w').write(f'''#!/usr/bin/env python3
 import sys, os, sqlite3, json, time, threading
@@ -126,7 +126,7 @@ open(log, 'a').write(json.dumps({{'type': 'user', 'text': msg}}, ensure_ascii=Fa
 sys.exit(0)
 ''')
     os.chmod(fake_codex, 0o755)
-    env['NOTCHY_CODEX'] = fake_codex
+    env['BATONBAR_CODEX'] = fake_codex
 
     app, L, cmd, pj, until = start_app()
     time.sleep(1.5)
@@ -183,12 +183,12 @@ sys.exit(0)
 
 elif X == 'AG':
     AG = H + '/.gemini/antigravity'
-    SD = AG + '/sidecar_data/notchy-gui-phieu/data'
+    SD = AG + '/sidecar_data/batonbar-gui-phieu/data'
     for d in (AG + '/annotations', AG + f'/brain/{U}/.system_generated/logs', AG + f'/brain/{V}/.system_generated/logs', SD):
         os.makedirs(d)
     FLAG = H + '/ag-running'
     open(FLAG, 'w').write('1')
-    env['NOTCHY_ANTIGRAVITY'] = FLAG
+    env['BATONBAR_ANTIGRAVITY'] = FLAG
 
     LOG_U = AG + f'/brain/{U}/.system_generated/logs/transcript.jsonl'
     LOG_V = AG + f'/brain/{V}/.system_generated/logs/transcript.jsonl'
@@ -232,7 +232,7 @@ print('ok')
 ''')
     os.chmod(fake_api, 0o755)
 
-    # Chạy CHÍNH sidecar/notchy-gui-phieu/gui-phieu.sh thật trong môi trường cô lập
+    # Chạy CHÍNH sidecar/batonbar-gui-phieu/gui-phieu.sh thật trong môi trường cô lập
     sc_env = {**env, 'ANTIGRAVITY_EXECUTABLE_DATA_DIR': SD}
     sidecar = subprocess.Popen(['/bin/bash', S + '/gui-phieu.sh'], env=sc_env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     # Chờ sidecar tạo FIFO hop-thu
@@ -331,14 +331,14 @@ print('ok')
         ok('Antigravity theo nhóm dự án: gửi đúng ô U dù đang mở V',
            bool(r) and any(U in l and 'ag-nhom.md' in l for l in calls7), r or (cmd('tk xem') + ' | ' + str(calls7)))
 
-        # 8. Phiên đã lưu trữ (archived=1): Notchy không cho gửi và sidecar tự từ chối
+        # 8. Phiên đã lưu trữ (archived=1): BatonBar không cho gửi và sidecar tự từ chối
         set_ag_archived(U, 1)
         ticket('ag-luu-tru', 'Antigravity', proj='NhomAG')
         until(lambda s: 'ag-luu-tru>Antigravity=AG U*' in s, 12)
         before_arch = len(open(CALLS).read().splitlines())
         cmd('tk now ag-luu-tru')
         r = until(lambda s: 'Không đọc được phiên Antigravity' in s and "'ag-luu-tru'" in s and 'chờ 0' in s, 8)
-        ok('Antigravity phiên đã lưu trữ (archived=1): Notchy chặn gửi',
+        ok('Antigravity phiên đã lưu trữ (archived=1): BatonBar chặn gửi',
            bool(r) and len(open(CALLS).read().splitlines()) == before_arch, r or cmd('tk xem'))
 
         fd = os.open(SD + '/hop-thu', os.O_WRONLY | os.O_NONBLOCK)

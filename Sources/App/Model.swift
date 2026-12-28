@@ -23,7 +23,7 @@ struct Approval: Identifiable {
     let connection: Connection
 }
 
-/// Một việc có tiến độ: do notch-ctl gửi lên hoặc do app tự chạy.
+/// Một việc có tiến độ: do batonbar-ctl gửi lên hoặc do app tự chạy.
 struct Activity: Identifiable {
     let id: String
     var title = "", text = ""
@@ -381,7 +381,7 @@ final class Model: ObservableObject {
             finishTurn(sessions[i])
         } }
         let expired: (Activity) -> Bool = {
-            // notch-ctl run bị tắt đột ngột; việc đã xong tự ẩn sau 6 giây (đã có thông báo), việc lỗi để lại 5 phút cho kịp xem; việc quên báo xong tự hết hạn sau 1 giờ.
+            // batonbar-ctl run bị tắt đột ngột; việc đã xong tự ẩn sau 6 giây (đã có thông báo), việc lỗi để lại 5 phút cho kịp xem; việc quên báo xong tự hết hạn sau 1 giờ.
             if $0.state == .running && $0.ownerPid > 0 { return kill(pid_t($0.ownerPid), 0) != 0 && errno == ESRCH }
             if $0.cancel != nil { return false }
             return Date().timeIntervalSince($0.changed) > ($0.state == .running ? 3600 : $0.state == .done ? 6 : 300)

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Theo dõi app đám mây (Google Drive, iCloud Drive...) tải file lên sau khi Notchy đã đặt file vào thư mục của nó.
+/// Theo dõi app đám mây (Google Drive, iCloud Drive...) tải file lên sau khi BatonBar đã đặt file vào thư mục của nó.
 /// Chỉ hỏi trạng thái qua macOS, không tự tải gì.
 enum CloudUpload {
     static func name(_ folder: URL) -> String {

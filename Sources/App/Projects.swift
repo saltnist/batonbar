@@ -147,7 +147,7 @@ final class ProjectWindow: NSObject, NSWindowDelegate {
     private let old: Project?, projects: Projects, closed: () -> Void
     private let note = NSTextField(wrappingLabelWithString: "Phiếu của dự án này sẽ tới đúng các ô chat dưới đây. Mỗi ô chat chỉ thuộc một dự án.")
 
-    /// Notchy không có menu Sửa, nên các phím ⌘ quen thuộc phải tự gửi tới ô đang gõ.
+    /// BatonBar không có menu Sửa, nên các phím ⌘ quen thuộc phải tự gửi tới ô đang gõ.
     final class Panel: NSWindow {
         override func performKeyEquivalent(with e: NSEvent) -> Bool {
             let keys = ["c": #selector(NSText.copy(_:)), "x": #selector(NSText.cut(_:)), "v": #selector(NSText.paste(_:)), "a": #selector(NSText.selectAll(_:))]
@@ -173,7 +173,7 @@ final class ProjectWindow: NSObject, NSWindowDelegate {
         window.title = old == nil ? "Ghép ô chat thành dự án" : "Sửa dự án"
         window.contentView = all; window.setContentSize(all.fittingSize)
         window.isReleasedWhenClosed = false; window.delegate = self
-        window.level = .floating; window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]   // Notchy không có ở Dock hay ⌘Tab, nên cửa sổ không được lạc mất
+        window.level = .floating; window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]   // BatonBar không có ở Dock hay ⌘Tab, nên cửa sổ không được lạc mất
         // Hiện ở màn hình đang có chuột.
         let area = (NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen.main)?.visibleFrame ?? .zero
         window.setFrameOrigin(NSPoint(x: area.midX - window.frame.width / 2, y: area.midY - window.frame.height / 2 + area.height * 0.1))

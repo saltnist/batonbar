@@ -1,6 +1,6 @@
 import Foundation
 
-/// Chế độ "cho", chỉ dùng cho Claude: hook `Stop` chạy nền (`asyncRewake`), nằm chờ sau mỗi lượt. Khi người dùng bấm "Gửi luôn" trong Notchy,
+/// Chế độ "cho", chỉ dùng cho Claude: hook `Stop` chạy nền (`asyncRewake`), nằm chờ sau mỗi lượt. Khi người dùng bấm "Gửi luôn" trong BatonBar,
 /// nó in câu nhờ đọc phiếu ra stderr rồi thoát mã 2, và Claude Code đánh thức đúng phiên đó. Không hỏi vòng: chỉ thức khi có tin hoặc khi phiên đóng.
 
 func waitForTicket(_ session: String, _ agent: pid_t) -> Never {
@@ -9,7 +9,7 @@ func waitForTicket(_ session: String, _ agent: pid_t) -> Never {
           let d = FileManager.default.contents(atPath: NSHomeDirectory() + "/.claude/sessions/\(agent).json"),
           let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
           j["sessionId"] as? String == session, j["entrypoint"] as? String == "claude-desktop" else { exit(0) }
-    let dir = NSHomeDirectory() + "/Library/Application Support/Notchy/cho", path = dir + "/" + session
+    let dir = NSHomeDirectory() + "/Library/Application Support/BatonBar/cho", path = dir + "/" + session
     umask(0o077); mkdir(dir, 0o700)
 
     var addr = sockaddr_un(); addr.sun_family = sa_family_t(AF_UNIX)
@@ -65,7 +65,7 @@ func waitForTicket(_ session: String, _ agent: pid_t) -> Never {
                 data += chunk[0..<n]
             }
         }
-        // Thiếu dấu xuống dòng là câu bị cắt, hoặc Notchy chỉ hỏi xem có ai chờ không.
+        // Thiếu dấu xuống dòng là câu bị cắt, hoặc BatonBar chỉ hỏi xem có ai chờ không.
         if data.last == 10 {
             let line = String(decoding: data.dropLast(), as: UTF8.self)
             if line == "thay" { exit(0) }

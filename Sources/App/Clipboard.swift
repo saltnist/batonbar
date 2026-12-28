@@ -182,7 +182,7 @@ struct ClipboardView: View {
             VStack(spacing: 0) {
                 if board.enabled && !board.allowed {
                     HStack {
-                        Text("Cần chọn \"Luôn cho phép\" cho Notchy để tự ghi nhận.").foregroundStyle(.orange).lineLimit(1)
+                        Text("Cần chọn \"Luôn cho phép\" cho BatonBar để tự ghi nhận.").foregroundStyle(.orange).lineLimit(1)
                         Spacer()
                         Pill("Mở cài đặt", height: 22) {
                             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Pasteboard")!)

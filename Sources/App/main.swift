@@ -24,13 +24,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 DispatchQueue.main.async { MainActor.assumeIsolated { model.receive(json, conn) } }
             },
             onClose: { conn in DispatchQueue.main.async { MainActor.assumeIsolated { model.closed(conn) } } })
-        else { NSLog("Notchy: đã có bản khác đang chạy hoặc không mở được socket"); exit(1) }
+        else { NSLog("BatonBar: đã có bản khác đang chạy hoặc không mở được socket"); exit(1) }
 
         model.awake.restore()
         Leftovers.clean()
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didMountNotification, object: nil, queue: .main) { _ in Leftovers.clean() }
 
-        // Hook và notch-ctl nằm ở đường dẫn cố định, để di chuyển app không làm hỏng cấu hình Claude.
+        // Hook và batonbar-ctl nằm ở đường dẫn cố định, để di chuyển app không làm hỏng cấu hình Claude.
         for target in [Paths.hook, Paths.ctl] {
             let fresh = target + ".new"
             try? fm.removeItem(atPath: fresh)

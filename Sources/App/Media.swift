@@ -104,7 +104,7 @@ extension Tools {
 
     static func download(_ link: URL, _ option: MediaOption, to folder: URL, cancel: CancelFlag, report: @escaping Report) throws -> URL {
         // Tải vào thư mục tạm ẩn, xong mới đưa ra ngoài, nên hủy giữa chừng không để lại file dở.
-        let temp = folder.appendingPathComponent(".notchy-\(UUID().uuidString.prefix(8))")
+        let temp = folder.appendingPathComponent(".batonbar-\(UUID().uuidString.prefix(8))")
         try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
         Leftovers.add(temp)
         defer { try? FileManager.default.removeItem(at: temp); Leftovers.remove(temp) }
@@ -165,7 +165,7 @@ extension Tools {
 }
 
 extension Model {
-    static let downloads = ProcessInfo.processInfo.environment["NOTCHY_DOWNLOADS"].map { URL(fileURLWithPath: $0) }
+    static let downloads = ProcessInfo.processInfo.environment["BATONBAR_DOWNLOADS"].map { URL(fileURLWithPath: $0) }
         ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
 
     func probe(_ url: URL) {

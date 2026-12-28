@@ -113,7 +113,7 @@ struct RenderModule: NotchModule {
     }
 }
 
-/// Các việc có tiến độ: lệnh terminal gửi bằng notch-ctl, và việc chép/nén/tải của khay.
+/// Các việc có tiến độ: lệnh terminal gửi bằng batonbar-ctl, và việc chép/nén/tải của khay.
 struct ActivitiesModule: NotchModule {
     let model: Model
     let id = "activities", priority = 40, card = "work"

@@ -1,4 +1,4 @@
-// Phần gửi tin tới app Notchy, dùng chung cho notchy-hook và notch-ctl.
+// Phần gửi tin tới app BatonBar, dùng chung cho batonbar-hook và batonbar-ctl.
 import Foundation
 
 func path(of pid: pid_t) -> String {
@@ -23,8 +23,8 @@ func ancestorPids() -> [pid_t] {
 func send(_ message: [String: Any]) -> Int32? {
     guard var line = try? JSONSerialization.data(withJSONObject: message) else { return nil }
     line.append(10)
-    let socketPath = ProcessInfo.processInfo.environment["NOTCHY_SOCKET"]
-        ?? NSHomeDirectory() + "/Library/Application Support/Notchy/hook.sock"
+    let socketPath = ProcessInfo.processInfo.environment["BATONBAR_SOCKET"]
+        ?? NSHomeDirectory() + "/Library/Application Support/BatonBar/hook.sock"
     let fd = socket(AF_UNIX, SOCK_STREAM, 0)
     guard fd >= 0 else { return nil }
     _ = fcntl(fd, F_SETFD, FD_CLOEXEC)

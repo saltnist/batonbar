@@ -1,4 +1,4 @@
-// Claude Code, Antigravity (tham số "antigravity") và Codex (tham số "codex") gọi chương trình này ở mỗi hook. Nó chuyển sự kiện cho app Notchy
+// Claude Code, Antigravity (tham số "antigravity") và Codex (tham số "codex") gọi chương trình này ở mỗi hook. Nó chuyển sự kiện cho app BatonBar
 // qua Unix socket. Mọi lỗi đều thoát 0 và không in gì, để Claude chạy như bình thường.
 import Foundation
 
@@ -84,7 +84,7 @@ if event == "Stop" {
 }
 guard let fd = send(message) else { quit() }
 if turn {
-    // Chờ Notchy lưu mốc xong mới thoát, vì AI chỉ bắt đầu làm sau đó. Tổng cộng tối đa 1 giây, không bao giờ giữ AI lại lâu hơn.
+    // Chờ BatonBar lưu mốc xong mới thoát, vì AI chỉ bắt đầu làm sau đó. Tổng cộng tối đa 1 giây, không bao giờ giữ AI lại lâu hơn.
     let end = DispatchTime.now().uptimeNanoseconds + 1_000_000_000
     var data = Data(), chunk = [UInt8](repeating: 0, count: 16384)
     while data.count < 200_000, data.last != 10 {
@@ -96,7 +96,7 @@ if turn {
         data.append(contentsOf: chunk[0..<n])
     }
     close(fd)
-    // Tin nhắn có nhắc tới phiếu thì Notchy trả về quy ước viết phiếu. Thiếu đoạn cuối thì JSON hỏng và bị bỏ qua.
+    // Tin nhắn có nhắc tới phiếu thì BatonBar trả về quy ước viết phiếu. Thiếu đoạn cuối thì JSON hỏng và bị bỏ qua.
     if data.last == 10, let text = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["context"] as? String {
         let out: [String: Any] = antigravity ? ["injectSteps": [["systemMessage": ["systemMessage": text]]]]
             : ["hookSpecificOutput": ["hookEventName": "UserPromptSubmit", "additionalContext": text]]

@@ -3,7 +3,7 @@ import SQLite3
 
 /// Ô chat nào đang mở trong mỗi app, và ai duyệt quyền ở từng phiên Codex.
 /// Chỉ đọc mã phiên và giờ xem mà chính các app đó ghi ra, không đọc nội dung. Đây là dữ liệu nội bộ nên có thể đổi cách lưu:
-/// không đọc được thì để trống, Notchy dùng phiên có tin gần nhất của app đó.
+/// không đọc được thì để trống, BatonBar dùng phiên có tin gần nhất của app đó.
 struct OpenChats: Equatable, Sendable {
     var current: [String: String] = [:]     // nguồn → mã phiên
     var codexReviewer: [String: String] = [:]   // mã phiên → "user", "auto_review"…

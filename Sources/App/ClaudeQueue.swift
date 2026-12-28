@@ -1,7 +1,7 @@
 import Foundation
 
 /// Gửi một phiếu vào phiên Claude đang rảnh. Sau mỗi lượt, hook `Stop` chạy nền để lại một tiến trình chờ của phiên đó (xem `Sources/Hook/Wait.swift`);
-/// Notchy đưa cho nó một câu, nó thoát mã 2 và Claude Code đánh thức phiên. Phiên chưa xong lượt nào từ lúc nối thì chưa có ai chờ, khi đó chỉ dán được.
+/// BatonBar đưa cho nó một câu, nó thoát mã 2 và Claude Code đánh thức phiên. Phiên chưa xong lượt nào từ lúc nối thì chưa có ai chờ, khi đó chỉ dán được.
 enum ClaudeQueue {
     private static func door(_ chat: String) -> Int32? {
         let path = Paths.support + "/cho/" + chat
@@ -46,7 +46,7 @@ enum ClaudeQueue {
         var on: Int32 = 1
         setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, 4)
         // Đây là tin của hook chứ không phải của người dùng, nên nói rõ ai đã bấm.
-        let line = Array("gui Người dùng vừa bấm “Gửi luôn” trong Notchy để chuyển phiếu cho phiên này. \(text)\n".utf8)
+        let line = Array("gui Người dùng vừa bấm “Gửi luôn” trong BatonBar để chuyển phiếu cho phiên này. \(text)\n".utf8)
         guard write(fd, line, line.count) == line.count else { return .failed("Không gửi được tới phiên Claude") }
         return .sent(Direct.Receipt(chat: chat, key: key, log: log, offset: size))
     }

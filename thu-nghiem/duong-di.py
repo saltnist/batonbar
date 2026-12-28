@@ -1,9 +1,9 @@
 import sys,os,subprocess,json,time,socket,shutil,threading
 S=os.getcwd(); X=sys.argv[1]; H=S+'/'+X; shutil.rmtree(H,ignore_errors=True)
-SUP=H+'/Library/Application Support/Notchy'; CC=H+'/Library/Application Support/Claude/claude-code-sessions/a/b'
+SUP=H+'/Library/Application Support/BatonBar'; CC=H+'/Library/Application Support/Claude/claude-code-sessions/a/b'
 for d in(H+'/.claude/sessions',H+'/.claude/projects/p',H+'/Claude/trao-doi',SUP,CC): os.makedirs(d)
 U='aaaaaaaa-1111-4222-8333-000000000001'; V='aaaaaaaa-1111-4222-8333-000000000002'
-env={'CFFIXED_USER_HOME':H,'HOME':H,'NOTCHY_SOCKET':H+'/h.sock','NOTCHY_NOTES':H+'/n.md','NOTCHY_DOWNLOADS':H,'NOTCHY_RENDER_CMD':'/dev/null','PATH':'/usr/bin:/bin'}
+env={'CFFIXED_USER_HOME':H,'HOME':H,'BATONBAR_SOCKET':H+'/h.sock','BATONBAR_NOTES':H+'/n.md','BATONBAR_DOWNLOADS':H,'BATONBAR_RENDER_CMD':'/dev/null','PATH':'/usr/bin:/bin'}
 app=subprocess.Popen([S+'/Thu'+X+'.app/Contents/MacOS/Thu'],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
 L=[]; threading.Thread(target=lambda:[L.append(l.strip()) for l in app.stdout],daemon=True).start()
 def cmd(c):
@@ -92,7 +92,7 @@ try:
         r=pj('pj ghep Hai Claude='+U+'=Phiên%20A Antigravity=ag:'+V+'=AG'); ok('một ô chỉ thuộc một nhóm',"Dự án Một: ['Codex=Codex B']" in r and 'Hai: ' in r,r)
         pj('settab home'); pj('key'); time.sleep(.6); pj('snap '+S+'/nhom.png')
         r=pj('pj xoa'); ok('xóa nhóm','Dự án Một' not in r and 'Hai' in r,r)
-        d=subprocess.run(['defaults','read',os.environ.get('NOTCHY_TEST_BID','local.notchy.audit.clC'),'projects'],capture_output=True,env={**os.environ}).returncode; ok('nhóm được lưu lại',d==0)
+        d=subprocess.run(['defaults','read',os.environ.get('BATONBAR_TEST_BID','io.github.saltnist.batonbar.audit.clC'),'projects'],capture_output=True,env={**os.environ}).returncode; ok('nhóm được lưu lại',d==0)
         raise SystemExit
     if X=='A':
         ticket('một'); r=until(lambda r:"['một']" in r,7); time.sleep(1.2); r=cmd('tk now'); ok('chưa có bản chờ: chỉ có nút Dán, bấm gửi không làm gì',"vào: []" in r and 'sổ 0' in r)

@@ -1,5 +1,5 @@
-"""Thêm/gỡ hook Notchy trong cấu hình của Claude Code, Antigravity hoặc Codex, giữ nguyên mọi mục khác.
-Dùng: hooks.py install|uninstall claude|antigravity|codex <đường dẫn notchy-hook> <file cấu hình>"""
+"""Thêm/gỡ hook BatonBar trong cấu hình của Claude Code, Antigravity hoặc Codex, giữ nguyên mọi mục khác.
+Dùng: hooks.py install|uninstall claude|antigravity|codex <đường dẫn batonbar-hook> <file cấu hình>"""
 import json, os, shlex, shutil, sys, tempfile
 
 CLAUDE_EVENTS = ["UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest",
@@ -53,11 +53,11 @@ def edit_codex(config, action, hook):
 
 
 def edit_antigravity(config, action, hook):
-    config.pop("notchy", None)
+    config.pop("batonbar", None)
     if action == "install":
         # Antigravity chạy lệnh qua sh nên phải bọc đường dẫn có dấu cách.
         run = {"type": "command", "command": shlex.quote(hook) + " antigravity", "timeout": 5}
-        config["notchy"] = {
+        config["batonbar"] = {
             "PreInvocation": [run],
             "PreToolUse": [{"matcher": "*", "hooks": [run]}],
             "PostToolUse": [{"matcher": "*", "hooks": [run]}],
@@ -85,7 +85,7 @@ if os.path.exists(path):
     mode = os.stat(path).st_mode & 0o777
     # Chỉ sao lưu bản chưa có hook của app, để bấm Nối/Ngắt nhiều lần không làm mất bản sạch.
     if hook not in json.dumps(json.loads(original), ensure_ascii=False):
-        shutil.copy2(path, path + ".notchy-backup")
+        shutil.copy2(path, path + ".batonbar-backup")
 fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
 try:
     with os.fdopen(fd, "w", encoding="utf-8") as f:

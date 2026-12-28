@@ -2,10 +2,10 @@ import AppKit
 import ServiceManagement
 
 enum Paths {
-    static let support = NSHomeDirectory() + "/Library/Application Support/Notchy"
-    static let hook = support + "/notchy-hook"
-    static let ctl = support + "/notch-ctl"
-    static let socket = ProcessInfo.processInfo.environment["NOTCHY_SOCKET"] ?? support + "/hook.sock"
+    static let support = NSHomeDirectory() + "/Library/Application Support/BatonBar"
+    static let hook = support + "/batonbar-hook"
+    static let ctl = support + "/batonbar-ctl"
+    static let socket = ProcessInfo.processInfo.environment["BATONBAR_SOCKET"] ?? support + "/hook.sock"
     static func resource(_ name: String) -> String { Bundle.main.resourcePath! + "/" + name }
 }
 
@@ -20,7 +20,7 @@ enum Hooks {
         Set(Target.allCases.filter {
             guard let d = FileManager.default.contents(atPath: $0.config),
                   let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
-                  let h = $0 == .antigravity ? j["notchy"] : j["hooks"],
+                  let h = $0 == .antigravity ? j["batonbar"] : j["hooks"],
                   let hd = try? JSONSerialization.data(withJSONObject: h, options: .withoutEscapingSlashes)
             else { return false }
             return String(decoding: hd, as: UTF8.self).contains(Paths.hook)
@@ -53,13 +53,13 @@ enum LoginItem {
     static func set(_ on: Bool) -> String? {
         // Chạy thẳng từ bộ cài, hoặc macOS đang chạy bản sao tạm của app vừa tải về: chỗ đó sẽ biến mất sau này.
         let bundle = Bundle.main.bundleURL, readOnly = (try? bundle.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly == true
-        if on, bundle.path.hasPrefix("/Volumes/") && readOnly || bundle.path.contains("/AppTranslocation/") { return "Hãy kéo Notchy vào Applications rồi mở lại từ đó" }
+        if on, bundle.path.hasPrefix("/Volumes/") && readOnly || bundle.path.contains("/AppTranslocation/") { return "Hãy kéo BatonBar vào Applications rồi mở lại từ đó" }
         do { on ? try SMAppService.mainApp.register() : try SMAppService.mainApp.unregister() }
         catch where SMAppService.mainApp.status != .requiresApproval { return "Không đổi được mục tự mở: \(error.localizedDescription)" }
         catch {}
         if on, SMAppService.mainApp.status == .requiresApproval {
             SMAppService.openSystemSettingsLoginItems()
-            return "Hãy bật Notchy trong Mục đăng nhập của Cài đặt hệ thống"
+            return "Hãy bật BatonBar trong Mục đăng nhập của Cài đặt hệ thống"
         }
         return nil
     }
@@ -73,7 +73,7 @@ final class RenderWatcher {
     init(onMessage: @escaping @MainActor ([String: Any]) -> Void) { self.onMessage = onMessage }
 
     func tick() {
-        let fake = ProcessInfo.processInfo.environment["NOTCHY_RENDER_CMD"]
+        let fake = ProcessInfo.processInfo.environment["BATONBAR_RENDER_CMD"]
         let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.blackmagic-design.DaVinciResolve").first
         if app == nil && fake == nil {
             if let p = process { p.terminate(); process = nil; onMessage([:]) }
