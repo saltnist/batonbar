@@ -1,0 +1,7 @@
+{
+  "display_name": "Notchy: gửi phiếu",
+  "description": "Khi bạn bấm Gửi luôn trên Notchy, chuyển phiếu đó vào đúng phiên Antigravity. Không tự gửi gì khác.",
+  "command": "/bin/bash",
+  "args": ["gui-phieu.sh"],
+  "restart_policy": "always"
+}
