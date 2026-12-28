@@ -26,5 +26,5 @@ ok = all(len(n) == 1 for n in names) and len({n[0] for n in names}) == 1
 print(("ĐẠT " if ok else "HỎNG") + " thư mục dữ liệu đồng nhất ở app, hook và ctl", "" if ok else str(names))
 PY
 wait
-cat r*.txt | grep -v 'bộ nhớ\|câu nhận'; echo "ĐẠT $(cat r*.txt | grep -c '^ĐẠT') / 63, HỎNG $(cat r*.txt | grep -c '^HỎNG')"
+cat r*.txt | grep -v 'bộ nhớ\|câu nhận'; echo "ĐẠT $(cat r*.txt | grep -c '^ĐẠT') / 70, HỎNG $(cat r*.txt | grep -c '^HỎNG')"
 pkill -f "$T/"; for x in A B C D E CX AG; do defaults delete "io.github.saltnist.batonbar.t$$.$x" 2>/dev/null; done; rm -rf "$T"

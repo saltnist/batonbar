@@ -75,8 +75,68 @@ var message: [String: Any] = [
 ]
 for key in ["tool_name", "notification_type", "error", "artifactDir", "background", "normal", "child"] { message[key] = json[key] }
 let turn = event == "UserPromptSubmit" && (!antigravity || json["turn"] as? Bool == true)
+/// Chỉ trích tên file `.md` khi câu là mẫu giao phiếu rõ ràng trỏ đúng thư mục `~/Claude/trao-doi/`. Không gửi đường dẫn hay nội dung prompt.
+func extractSeenTickets(_ prompt: String) -> [String] {
+    var homes = Set([NSHomeDirectory()])
+    if let envHome = ProcessInfo.processInfo.environment["HOME"], !envHome.isEmpty { homes.insert(envHome) }
+    for h in Array(homes) { homes.insert(URL(fileURLWithPath: h).resolvingSymlinksInPath().path) }
+    let prefixes = homes.map { $0 + "/Claude/trao-doi/" } + ["~/Claude/trao-doi/"]
+    let validHeads: Set<String> = {
+        var set: Set<String> = []
+        for v in ["xem phieu", "doc phieu"] {
+            for base in [v, v + " nay"] {
+                set.insert(base)
+                for sender in ["claude", "codex", "antigravity"] { set.insert(base + " cua " + sender) }
+            }
+        }
+        return set
+    }()
+    let lines = prompt.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n").components(separatedBy: "\n")
+    var seen: [String] = []
+    for rawLine in lines {
+        let line = rawLine.trimmingCharacters(in: .whitespaces)
+        guard let colon = line.firstIndex(of: ":") else { continue }
+        let head = String(line[..<colon])
+            .replacingOccurrences(of: "Đ", with: "d")
+            .replacingOccurrences(of: "đ", with: "d")
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .split(whereSeparator: { $0.isWhitespace })
+            .joined(separator: " ")
+        guard validHeads.contains(head) else { continue }
+        let tail = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
+        guard !tail.isEmpty else { continue }
+        let candidate: String
+        if tail.hasPrefix("\"") || tail.hasPrefix("'") {
+            let q = tail.first!
+            let inner = tail.dropFirst()
+            guard let end = inner.firstIndex(of: q) else { continue }
+            let rest = inner[inner.index(after: end)...]
+            guard rest.allSatisfy({ $0.isWhitespace || [".", ",", ";", "!", "?"].contains($0) }) else { continue }
+            candidate = String(inner[..<end])
+        } else {
+            // Không có ngoặc: bỏ dấu câu kết thúc câu ở cuối dòng, nhưng không cắt ngang khoảng trắng để tránh khớp một phần tên.
+            var s = tail
+            while let last = s.last, [".", ",", ";", "!", "?"].contains(last) { s.removeLast() }
+            if s.contains(where: { $0.isWhitespace }) { continue }
+            candidate = s
+        }
+        guard let matchedPrefix = prefixes.first(where: { candidate.hasPrefix($0) }) else { continue }
+        let name = String(candidate.dropFirst(matchedPrefix.count))
+        guard name.hasSuffix(".md"), !name.isEmpty, !name.contains("/"),
+              !name.unicodeScalars.contains(where: { [.control, .lineSeparator, .paragraphSeparator].contains($0.properties.generalCategory) }),
+              !seen.contains(name) else { continue }
+        seen.append(name)
+    }
+    return seen
+}
+
 // Nhận cả khi gõ "phieu" không dấu.
-if turn { message["turn"] = true; message["sent"] = Date().timeIntervalSince1970; message["mentions"] = prompt.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).contains("phieu") }
+if turn {
+    message["turn"] = true; message["sent"] = Date().timeIntervalSince1970
+    message["mentions"] = prompt.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).contains("phieu")
+    let seen = extractSeenTickets(prompt)
+    if !seen.isEmpty { message["seenTickets"] = seen }
+}
 if event == "PermissionRequest" { message["tool_input"] = json["tool_input"] }
 if event == "Stop" {
     let text = json["last_assistant_message"] as? String ?? ""

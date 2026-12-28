@@ -75,6 +75,42 @@ try:
         k2.sendall((json.dumps({"event":"PermissionRequest","session":U,"cwd":"/tmp","pids":[fake.pid],"agentPid":fake.pid,"source":"Claude","tool_name":"Bash","tool_input":{"command":"x"*20500}})+'\n').encode())
         time.sleep(.5); r1=pj('duyet allow'); r2=pj('duyet pass'); got=k2.recv(32).decode() if r2 else ''; k2.close()
         ok('yêu cầu duyệt quá 20.000 ký tự: chặn Cho phép, chỉ cho pass/deny','Claude:true' in r1 and 'duyet []' in r2 and got=='pass\n',f'{r1} | {r2} | {got!r}')
+        ticket('tu-dan')
+        open(f'{H}/Claude/trao-doi/cho-codex.md','w').write('---\ntu: Antigravity\ngui: Codex\nviec: cho-codex\n---\nx\n')
+        until(lambda r:"'tu-dan'" in r and "'cho-codex'" in r,8)
+        P=f'{H}/Claude/trao-doi/tu-dan.md'
+        # Ca 1, 2, 3: khác thư mục, chỉ nhắc đến phiếu, tên có khoảng trắng -> KHÔNG ẩn phiếu
+        for bad in (f'Xem phiếu: /other/trao-doi/tu-dan.md', f'Đừng xử lý tệp {P} nhé', f'Xem phiếu: {P} copy.md'):
+            subprocess.run([S+'/claude-hook'],input=json.dumps({'hook_event_name':'UserPromptSubmit','session_id':U,'prompt':bad}),capture_output=True,text=True,env=env)
+        time.sleep(.5); r_bad=cmd('tk xem')
+        ok('tự dán: khác thư mục / chỉ nhắc / tên có khoảng trắng không ẩn nhầm',"'tu-dan'" in r_bad,r_bad)
+        # Ca 4: CRLF thật không nuốt nội dung dòng sau và vẫn ẩn đúng phiếu dòng đầu
+        subprocess.run([S+'/claude-hook'],input=json.dumps({'hook_event_name':'UserPromptSubmit','session_id':U,'prompt':f'Xem phiếu: {P}\r\n{H}/Claude/trao-doi/cho-codex.md'}),capture_output=True,text=True,env=env)
+        r=until(lambda r:"'tu-dan'" not in r,5)
+        ok('tự dán: CRLF không nuốt dòng sau và ẩn đúng phiếu dòng đầu',bool(r) and "'cho-codex'" in cmd('tk xem'),cmd('tk xem'))
+        # Ca 5: dấu câu cuối dòng (P.) vẫn ẩn đúng phiếu; sai app không ẩn nhầm
+        ticket('dau-cau')
+        until(lambda r:"'dau-cau'" in r,8)
+        subprocess.run([S+'/claude-hook'],input=json.dumps({'hook_event_name':'UserPromptSubmit','session_id':U,'prompt':f'Xem phiếu: {H}/Claude/trao-doi/dau-cau.md.\nXem phiếu: {H}/Claude/trao-doi/cho-codex.md'}),capture_output=True,text=True,env=env)
+        r2=until(lambda r:"'dau-cau'" not in r,5)
+        ok('tự dán: dấu câu cuối (P.) vẫn ẩn đúng phiếu',bool(r2),cmd('tk xem'))
+        ok('nhắc tên phiếu của app khác: không ẩn nhầm',"'cho-codex'" in cmd('tk xem'),cmd('tk xem'))
+        # Ca 6, 7, 8: chữ Đ/đ, câu cản trước dấu ":", chữ thừa sau ngoặc đóng, mẫu BatonBar và tên có khoảng trắng trong ngoặc kép
+        ticket('chu-d')
+        until(lambda r:"'chu-d'" in r,8)
+        P_d=f'{H}/Claude/trao-doi/chu-d.md'
+        for bad2 in (f'Xem phiếu sau, đừng xử lý lúc này: {P_d}', f'Xem phiếu: "{P_d}" là ví dụ, đừng mở'):
+            subprocess.run([S+'/claude-hook'],input=json.dumps({'hook_event_name':'UserPromptSubmit','session_id':U,'prompt':bad2}),capture_output=True,text=True,env=env)
+        time.sleep(.5); r_bad2=cmd('tk xem')
+        ok('tự dán: câu cản trước ":" hoặc chữ thừa sau ngoặc đóng không ẩn nhầm',"'chu-d'" in r_bad2,r_bad2)
+        subprocess.run([S+'/claude-hook'],input=json.dumps({'hook_event_name':'UserPromptSubmit','session_id':U,'prompt':f'Đọc phiếu: {P_d}'}),capture_output=True,text=True,env=env)
+        r3=until(lambda r:"'chu-d'" not in r,5)
+        ok('tự dán: Đọc phiếu (chữ Đ) ẩn đúng phiếu',bool(r3),cmd('tk xem'))
+        open(f'{H}/Claude/trao-doi/ten co cach.md','w').write('---\ntu: Codex\ngui: Claude\nviec: ten-co-cach\n---\nx\n')
+        until(lambda r:"'ten-co-cach'" in r,8)
+        subprocess.run([S+'/claude-hook'],input=json.dumps({'hook_event_name':'UserPromptSubmit','session_id':U,'prompt':f'Xem phiếu này của Codex: "{H}/Claude/trao-doi/ten co cach.md"'}),capture_output=True,text=True,env=env)
+        r4=until(lambda r:"'ten-co-cach'" not in r,5)
+        ok('tự dán: mẫu BatonBar + tên có khoảng trắng trong ngoặc kép ẩn đúng phiếu',bool(r4),cmd('tk xem'))
         raise SystemExit
     if X=='C':
         focus(U); time.sleep(.1); focus(V); q='pj ghep Dự%20án%20Một Claude='+U+'=Phiên%20A Codex='+V+'=Codex%20B'

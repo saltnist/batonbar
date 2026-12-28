@@ -9,7 +9,7 @@ BatonBar is a lightweight native macOS menu-bar / notch companion app (written i
 ## Key Features
 - **Live Agent Monitor:** Tracks active turns, background tasks, and open chat sessions across Claude, Codex, and Antigravity.
 - **Human-in-the-Loop Approvals:** Review tool requests directly from the top bar; requests truncated past 20,000 characters disable one-click approval so you always inspect the full command in the host AI app.
-- **Controlled Ticket Handoff & Project Groups:** Pair one chat per AI into a project group (`du-an: <project>`), queue handoffs when a target session is busy, and use best-effort at-most-once delivery (records each ticket before sending and flags uncertain deliveries for manual verification instead of auto-retrying).
+- **Controlled Ticket Handoff & Project Groups:** Pair one chat per AI into a project group (`du-an: <project>`), queue handoffs when a target session is busy, auto-dismiss pending tickets when you manually paste a handoff line into the target AI app, and use best-effort at-most-once delivery (records each ticket before sending and flags uncertain deliveries for manual verification instead of auto-retrying).
 - **Local Checkpoints (Rewind):** Per-turn file snapshots using `clonefile` on APFS so you can inspect diffs and roll back recent edits (see *Rewind Limitations* below; not a replacement for Git or regular backups).
 - **Utilities:** Quick window switcher, opt-in in-memory clipboard history, Markdown scratchpad notes, keep-awake toggle, media/brightness HUD, and optional media/render helpers.
 
@@ -40,7 +40,7 @@ The compiled app bundle is written to `build/BatonBar.app` (bundle identifier `i
 ```bash
 ./thu-nghiem/chay.sh
 ```
-The test harness builds a debug copy into a temporary directory under `/private/tmp/`, uses isolated `CFFIXED_USER_HOME` and bundle identifiers, and runs 63 automated tests covering Claude, Codex, the Antigravity sidecar, and data-directory consistency without touching live app settings or clipboards.
+The test harness builds a debug copy into a temporary directory under `/private/tmp/`, uses isolated `CFFIXED_USER_HOME` and bundle identifiers, and runs 70 automated tests covering Claude, Codex, the Antigravity sidecar, manual-paste ticket dismissal, and data-directory consistency without touching live app settings or clipboards.
 
 ## Privacy & Data Access
 
@@ -99,7 +99,7 @@ To remove BatonBar cleanly, follow this order:
 ## Contributing & Reporting Issues
 - Open an issue with your macOS version, steps to reproduce, and relevant logs (never include personal API keys, tokens, or private transcripts).
 - For security vulnerabilities, please follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
-- Pull requests should keep changes minimal and pass `./thu-nghiem/chay.sh` (`63 / 63, 0 failures`).
+- Pull requests should keep changes minimal and pass `./thu-nghiem/chay.sh` (`70 / 70, 0 failures`).
 
 ## License
 Licensed under the [MIT License](LICENSE). All source code and the app icon (`Resources/BatonBar.icns`) are original to this project and rely only on built-in macOS frameworks and the Python standard library.

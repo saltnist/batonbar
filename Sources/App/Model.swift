@@ -108,7 +108,16 @@ final class Model: ObservableObject {
         case "UserPromptSubmit":
             set(.running, "Đang suy nghĩ")
             fresh[s.source] = 5   // lượt mới có thể nằm ở ô chat vừa mở
-            if m["turn"] as? Bool == true { beginTurn(s, sent: m["sent"] as? Double, mentions: m["mentions"] as? Bool == true, conn) }
+            if m["turn"] as? Bool == true {
+                if let seen = m["seenTickets"] as? [String], !seen.isEmpty {
+                    let names = Set(seen)
+                    for t in tickets.list where t.to == s.source && !tickets.sending.contains(t.id) && names.contains((t.path as NSString).lastPathComponent) {
+                        tickets.finish(t)
+                        if toast?.ticket == t { toast = nil }
+                    }
+                }
+                beginTurn(s, sent: m["sent"] as? Double, mentions: m["mentions"] as? Bool == true, conn)
+            }
         case "PreToolUse": asksUser ? set(.waiting, "Đang hỏi bạn") : set(.running, tool)
         case "PostToolUse", "PostToolUseFailure":
             // Công cụ chạy song song xong không có nghĩa là yêu cầu đang chờ đã được duyệt.
